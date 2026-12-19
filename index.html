@@ -682,6 +682,7 @@ document.querySelectorAll('.county').forEach(el=>{
  el.addEventListener('mouseleave',()=>{if(!mapSelected){el.classList.remove('hovered');mapHover=null;document.getElementById('countyTitle').textContent='選擇一個縣市';document.getElementById('countyText').textContent=regionMode==='color'?'移入縣市預覽，點擊後查看代表色彩組合。':'移入縣市預覽，點擊後查看形態與圖樣觀察項目。';document.getElementById('countyPalette').innerHTML='';mapDrawLeader(null);}});
  el.addEventListener('click',()=>mapShowCounty(el));
 });
+mapSvg.addEventListener('click',e=>{if(e.target===mapSvg){resetMapView();}});
 mapSvg.addEventListener('wheel',e=>{
  e.preventDefault();const p=mapSvg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
  const q=p.matrixTransform(mapSvg.getScreenCTM().inverse()),v=mapSvg.viewBox.baseVal;
