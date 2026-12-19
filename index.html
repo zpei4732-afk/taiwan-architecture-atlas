@@ -941,23 +941,50 @@ function mapDrawLeader(el=mapSelected||mapHover){
  mapLeader.innerHTML='<path d="M'+x1+' '+y1+' L'+mid+' '+y1+' L'+mid+' '+y2+' L'+x2+' '+y2+'" fill="none" stroke="#626a70" stroke-width="1.35"/><circle cx="'+x1+'" cy="'+y1+'" r="3" fill="#626a70"/>';
 }
 
-// Whole-main-island outline acts as one regional unit, parallel to county selection.
+// Whole-main-island outline is an independent regional entry.
+// A transparent, wider stroke expands the hit area without changing the visible map.
 const mainlandOutline=document.getElementById("mainlandOutline");
+let mainlandHitArea=null;
 if(mainlandOutline){
- mainlandOutline.style.cursor="pointer";mainlandOutline.style.pointerEvents="stroke";
- mainlandOutline.addEventListener("mouseenter",()=>{
-  if(mapSelected)return;
+ mainlandHitArea=mainlandOutline.cloneNode(false);
+ mainlandHitArea.removeAttribute("id");
+ mainlandHitArea.setAttribute("fill","none");
+ mainlandHitArea.setAttribute("stroke","transparent");
+ mainlandHitArea.setAttribute("stroke-width","38");
+ mainlandHitArea.setAttribute("stroke-linecap","round");
+ mainlandHitArea.setAttribute("stroke-linejoin","round");
+ mainlandHitArea.style.cursor="pointer";
+ mainlandHitArea.style.pointerEvents="stroke";
+ mainlandHitArea.setAttribute("aria-label","全台灣本島整體資料入口");
+ mainlandHitArea.setAttribute("role","button");
+ mainlandHitArea.setAttribute("tabindex","0");
+ mainlandOutline.style.pointerEvents="none";
+ mainlandOutline.parentNode.appendChild(mainlandHitArea);
+ const showMainlandInfo=()=>{
+  if(mapSelected&&mapSelected!==mainlandHitArea)return;
   document.getElementById("countyTitle").textContent="台灣本島";
-  document.getElementById("countyText").textContent=regionMode==="color"?"預覽台灣本島整體的色彩概況；點擊後進入本島整體資料。":"預覽台灣本島整體的型態概況；點擊後進入本島整體資料。";
+  document.getElementById("countyText").textContent=regionMode==="color"?"本島整體色彩概況；點擊外框進入全台灣本島資料。":"本島整體型態概況；點擊外框進入全台灣本島資料。";
   document.getElementById("countyPalette").innerHTML='<button class="quiet-link region-explore" onclick="openRegionDetail(\'全台灣本島\')">探索台灣本島 ↗</button>';
- });
- mainlandOutline.addEventListener("mouseleave",()=>{
-  if(mapSelected)return;
+  mapDrawLeader(mainlandHitArea);
+ };
+ const clearMainlandInfo=()=>{
+  if(mapSelected===mainlandHitArea)return;
   document.getElementById("countyTitle").textContent="選擇一個縣市";
   document.getElementById("countyText").textContent=regionMode==="color"?"移入縣市預覽，點擊後查看代表色彩組合。":"移入縣市預覽，點擊後查看形態與圖樣觀察項目。";
   document.getElementById("countyPalette").innerHTML="";
- });
- mainlandOutline.addEventListener("click",e=>{e.stopPropagation();openRegionDetail("全台灣本島");});
+  mapDrawLeader(null);
+ };
+ mainlandHitArea.addEventListener("mouseenter",showMainlandInfo);
+ mainlandHitArea.addEventListener("mouseleave",clearMainlandInfo);
+ const enterMainland=()=>{
+  mapSelected=mainlandHitArea;
+  mapHover=null;
+  document.querySelectorAll(".county").forEach(c=>c.classList.remove("selected","hovered"));
+  showMainlandInfo();
+  openRegionDetail("全台灣本島");
+ };
+ mainlandHitArea.addEventListener("click",e=>{e.stopPropagation();enterMainland();});
+ mainlandHitArea.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enterMainland();}});
 }
 document.querySelectorAll('.county').forEach(el=>{
  el.addEventListener('mouseenter',()=>{if(!mapSelected)mapPreview(el);});
