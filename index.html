@@ -312,14 +312,20 @@ function initNetwork(){
   return [...found];
  }
  function drawRelations(){
-  relationLines.forEach(o=>scene.remove(o));relationLines=[];
+  relationLines.forEach(o=>{scene.remove(o);o.geometry.dispose();o.material.dispose()});relationLines=[];
   if(selected<0)return;
-  const center=balls[selected].position.clone();
   relatedIndices(selected).forEach(j=>{
-   const geometry=new THREE.BufferGeometry().setFromPoints([center,balls[j].position.clone()]);
+   const geometry=new THREE.BufferGeometry().setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
    const material=new THREE.LineBasicMaterial({color:'#555b63',transparent:true,opacity:.95,depthTest:false});
    const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData.target=j;
    scene.add(line);relationLines.push(line);
+  });
+ }
+ function updateRelationLines(){
+  if(selected<0)return;
+  relationLines.forEach(line=>{
+   const j=line.userData.target;
+   line.geometry.setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
   });
  }
  function selectNode(i){
@@ -373,7 +379,7 @@ function initNetwork(){
    const ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;
    b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;
   });
-  if(selected!==-1)drawRelations();
+  if(selected!==-1)updateRelationLines();
   renderer.render(scene,camera);
  }
  tick(0);
