@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>台灣建築色彩圖譜 — Field Atlas 03</title>
 <style>
-:root{--bg:#efeee9;--paper:#f8f7f2;--ink:#20211e;--muted:#77786f;--line:#d4d2c9;--red:#d65c3b;--serif:Georgia,"Noto Serif TC",serif}
+:root{--bg:#fff;--paper:#fff;--ink:#222;--muted:#777;--line:#e6e6e6;--red:#333;--serif:Georgia,"Noto Serif TC",serif}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .top{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw}
@@ -28,7 +28,7 @@ h1{font:clamp(36px,6vw,76px)/.98 var(--serif);font-weight:400;letter-spacing:-.0
 .viewhead h2{font:clamp(28px,4vw,48px) var(--serif);font-weight:400;margin:5px 0}
 .viewhead p{font-size:12px;color:var(--muted);max-width:390px;line-height:1.7}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}
-.canvasbox{height:min(66vh,650px);min-height:430px;background:#e7e5de;border:1px solid var(--line);position:relative;overflow:hidden}
+.canvasbox{height:min(66vh,650px);min-height:430px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
 #network{width:100%;height:100%;display:block}
 .canvasnote{position:absolute;left:18px;bottom:15px;font-size:10px;letter-spacing:.12em;color:#666}
 .side{background:var(--paper);border:1px solid var(--line);padding:20px;min-height:250px}
@@ -53,7 +53,7 @@ h1{font:clamp(36px,6vw,76px)/.98 var(--serif);font-weight:400;letter-spacing:-.0
 .mapwrap{background:var(--paper);border:1px solid var(--line);padding:20px}
 .mapgrid{display:grid;grid-template-columns:1fr 280px;gap:20px}
 #twmap{width:100%;height:auto;max-height:620px}
-.county{cursor:pointer;stroke:#efeee9;stroke-width:2;transition:opacity .2s}.county:hover{stroke:var(--red);stroke-width:4}
+.county{cursor:pointer;fill:#fff !important;stroke:#bdbdbd;stroke-width:1.4;transition:stroke .2s,stroke-width .2s}.county:hover{stroke:#222;stroke-width:2.5}
 .county-label{font-size:10px;fill:#343530;pointer-events:none;text-anchor:middle}
 .shapelist{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .shapeitem{background:var(--paper);border:1px solid var(--line);padding:18px;text-align:left}.shapeitem:hover{border-color:var(--red)}
@@ -89,7 +89,7 @@ main{padding-top:0}
 
 :root{--bg:#fff;--paper:#fff;--ink:#20211e;--muted:#77786f;--line:#deded9}
 html,body{background:#fff}.top{background:rgba(255,255,255,.96);border-bottom:1px solid #e4e4e0}
-#color .canvasbox{background:#f7f7f5}
+#color .canvasbox{background:#fff}
 #shape{padding:36px 0 80px}
 .fp-heading{display:flex;justify-content:space-between;align-items:end;padding:0 0 36px;border-bottom:1px solid #d9d9d4}
 .fp-kicker,.fp-subtitle,.fp-index,.fp-label,.fp-number,.fp-level-mark{font-size:10px;letter-spacing:.15em;color:#777}
@@ -193,7 +193,29 @@ html,body,main,.view,.entry,.side,.palette-card,.detailbox,.mapwrap,.shapeitem{
 .fp-category:hover{padding-left:8px}
 button:focus-visible{outline-color:#555555}
 
-</style>
+/* Focused interaction revision */
+#color .color-tools{justify-content:flex-start;border-bottom:1px solid #eee;height:44px}
+#color .canvasbox{height:calc(100vh - 135px);min-height:450px;background:#fff}
+#color .side{top:50%;right:24px;transform:translateY(-50%);max-height:70%;border:1px solid #eee}
+#color .side h3{font-size:24px}
+#color .canvasnote{color:#aaa}
+#region .viewhead{margin-bottom:18px}
+#region .mapwrap{border:0;padding:0;background:#fff}
+#region .mapgrid{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+#twmap{max-height:690px}
+#countyTitle{font-size:25px}
+#region .side{position:sticky;top:90px;border:0;border-left:1px solid #eee;padding:8px 0 8px 22px}
+#region .county-label{font-size:11px;fill:#555}
+#region .notice{color:#888}
+.fp-heading{border-bottom:0;padding-bottom:15px}
+.fp-category{grid-template-columns:70px 1fr 30px;padding:32px 8px}
+.fp-category b{font-size:26px}
+.fp-category:hover{padding-left:8px}
+.fp-category em{display:none}
+.fp-intro{border-bottom:1px solid #eee;padding:14px 0 22px}
+#shape .fp-level{max-width:900px}
+#shape .fp-categories{border-top:0}
+@media(max-width:760px){#color .canvasbox{height:calc(100vh - 125px)}#color .side{top:auto;bottom:16px;right:12px;transform:none;max-height:48%;width:calc(100% - 24px)}#region .mapgrid{grid-template-columns:1fr}#region .side{position:static;border-left:0;border-top:1px solid #eee;padding:18px 0}.fp-category{padding:25px 2px}.fp-category b{font-size:22px}}</style>
 </head>
 <body>
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">FORM &amp; PATTERN</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
@@ -224,7 +246,7 @@ button:focus-visible{outline-color:#555555}
  <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">地區分布</button></div>
  <div class="viewhead"><div><div class="kicker">02 / GEOGRAPHICAL INDEX</div><h2>色彩的地方性</h2></div><p>縣市是第一層入口。選取縣市後，右側顯示該地區的代表色票；未來可隨地圖縮放切換鄉鎮、市區與街廓尺度。</p></div>
  <div class="mapwrap"><div class="mapgrid"><div><svg id="twmap" viewBox="0 0 600 760" role="img" aria-label="台灣縣市色彩分布示意圖">
- <path d="M355 28 L390 62 384 105 410 145 396 190 376 230 360 276 340 320 321 365 300 412 277 459 257 508 233 555 212 602 185 650 151 687 124 677 132 633 153 591 167 548 187 505 203 462 222 417 244 370 266 321 286 274 303 226 318 179 324 128 330 83Z" fill="#ddd8cc" stroke="#aaa496" stroke-width="2"/>
+ <path d="M355 28 L390 62 384 105 410 145 396 190 376 230 360 276 340 320 321 365 300 412 277 459 257 508 233 555 212 602 185 650 151 687 124 677 132 633 153 591 167 548 187 505 203 462 222 417 244 370 266 321 286 274 303 226 318 179 324 128 330 83Z" fill="#fff" stroke="#777" stroke-width="1.6"/>
  <g id="countyShapes">
  <path class="county" data-county="基隆" fill="#a95e4b" d="M356 45l34 17-8 35-34-12z"/><path class="county" data-county="台北" fill="#718778" d="M348 85l39 0-3 38-43-4z"/><path class="county" data-county="新北" fill="#b8a48b" d="M326 119l61 5-12 57-55-13z"/><path class="county" data-county="桃園" fill="#526b7c" d="M310 166l55 2-8 49-57-3z"/><path class="county" data-county="新竹" fill="#d6c18e" d="M296 214l59 3-9 47-60-5z"/><path class="county" data-county="苗栗" fill="#888983" d="M279 260l67 4-14 50-63-8z"/><path class="county" data-county="台中" fill="#a95e4b" d="M263 307l69 7-17 56-67-8z"/><path class="county" data-county="彰化" fill="#718778" d="M245 362l68 8-17 39-68-6z"/><path class="county" data-county="南投" fill="#b8a48b" d="M299 369l34-3-19 64-38 37-29-37z"/><path class="county" data-county="雲林" fill="#526b7c" d="M226 404l69 7-19 42-67-4z"/><path class="county" data-county="嘉義" fill="#d6c18e" d="M207 449l68 4-20 47-67-4z"/><path class="county" data-county="台南" fill="#718778" d="M187 496l68 3-20 52-65-4z"/><path class="county" data-county="高雄" fill="#a95e4b" d="M170 548l66 3-26 61-58-10z"/><path class="county" data-county="屏東" fill="#888983" d="M151 600l59 12-24 70-48-8z"/><path class="county" data-county="宜蘭" fill="#526b7c" d="M373 183l36 13-32 57-37-10z"/><path class="county" data-county="花蓮" fill="#b8a48b" d="M340 245l38 8-60 171-36-16z"/><path class="county" data-county="台東" fill="#d6c18e" d="M282 420l36 8-58 139-35-13z"/>
  </g>
@@ -236,14 +258,10 @@ button:focus-visible{outline-color:#555555}
 <section id="shape" class="view">
 <div class="fp-heading"><div><div class="fp-kicker">TAIWAN ARCHITECTURE ATLAS</div><h1>FORM &amp; PATTERN</h1><div class="fp-subtitle">EXPLORE / VISUAL LANGUAGE</div></div><div class="fp-index">01 — 04</div></div>
 <div id="fpLevel1" class="fp-level">
-<div class="fp-intro"><span>01 / EXPLORE</span><p>選擇觀察維度。分類之間可以交叉，不代表彼此互斥。</p></div>
+<div class="fp-intro"><span>01 / OPENINGS &amp; FACADES</span><p>以開窗與立面為主，選擇一種形式開始觀察。</p></div>
 <div class="fp-categories">
 <button class="fp-category" onclick="fpOpenCategory('geometry')"><span class="fp-number">01</span><span><b>GEOMETRY</b><small>幾何與立面構成</small><em>開窗、比例、凹凸、分割、立面裝飾</em></span><span class="fp-arrow">↗</span></button>
-<button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">02</span><span><b>TEXTURE</b><small>材質紋理</small><em>石材裂痕、洗石子、水泥肌理、釉面</em></span><span class="fp-arrow">↗</span></button>
-<button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">03</span><span><b>PATTERN</b><small>排列與重複圖樣</small><em>馬賽克、重複、隨機、半隨機排列</em></span><span class="fp-arrow">↗</span></button>
-<button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">04</span><span><b>ORNAMENT</b><small>裝飾與圖騰</small><em>水泥裝飾、浮雕、花磚、雕刻、圖騰</em></span><span class="fp-arrow">↗</span></button>
 </div>
-<div class="fp-attributes"><div><span class="fp-label">VISUAL ATTRIBUTES</span><span class="fp-label">CROSS-CATEGORY TAGS</span></div><div class="fp-tags" id="fpTags"></div><p>規律性是跨分類的分析屬性，不是第五個主分類。</p></div>
 </div>
 <div id="fpLevel2" class="fp-level" hidden><div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>/</span><span id="fpCrumbCategory"></span></div><div class="fp-section-title"><div><div class="fp-kicker" id="fpCategoryNumber"></div><h2 id="fpCategoryTitle"></h2><p id="fpCategoryDescription"></p></div><span class="fp-level-mark">LEVEL 02</span></div><div class="fp-subcategories" id="fpSubcategories"></div></div>
 <div id="fpLevel3" class="fp-level" hidden><div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>/</span><button id="fpBackCategory" onclick="fpBackToCategory()"></button><span>/</span><span id="fpCrumbSubcategory"></span></div><div class="fp-section-title"><div><div class="fp-kicker">VISUAL LANGUAGE / CASE STUDY</div><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 03</span></div><div class="fp-case-layout"><div class="fp-case-visual"><div class="fp-line-placeholder"><span>CASE IMAGE / DETAIL</span><svg viewBox="0 0 600 280"><path d="M45 235V45H555V235Z M45 95H555 M45 185H555 M165 45V235 M315 45V235 M465 45V235 M165 95H315V185H165Z M365 95H465V185H365Z" fill="none" stroke="currentColor" stroke-width="1"/></svg><p>尚未接入實際建築影像</p></div></div><aside class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>MATERIAL / COLOR</span><p>待採集</p></div><div><span>BUILDING / LOCATION</span><p>待建立建築與拍攝位置資料</p></div><div><span>VISUAL ATTRIBUTES</span><div class="fp-tags fp-case-tags" id="fpCaseTags"></div></div></aside></div></div>
@@ -272,29 +290,28 @@ function initNetwork(){
  const canvas=document.getElementById('network');if(!canvas||!document.getElementById('color').classList.contains('active'))return;
  if(!window.THREE){canvas.outerHTML='<div style="padding:30px">Three.js 載入失敗。請確認網路連線後重新整理。</div>';return}
  if(renderer){renderer.setSize(canvas.clientWidth,canvas.clientHeight);return}
- scene=new THREE.Scene();scene.background=new THREE.Color('#e7e5de');
+ scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
  camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(0,0,14);
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight);
  scene.add(new THREE.AmbientLight(0xffffff,.9));let light=new THREE.PointLight(0xffffff,1.2);light.position.set(4,5,8);scene.add(light);
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
- const positions=[[-4,2,0],[-1,3,0],[2,2,0],[4,-.5,0],[1,-2,0],[-2,-2,0],[-4,-.5,0],[0,.2,1]];
+ const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,(Math.random()-.5)*1.2]);
  const geo=new THREE.SphereGeometry(.48,32,24);
  positions.forEach((pos,i)=>{let mat=new THREE.MeshStandardMaterial({color:hexes[i],roughness:.34,metalness:.05});let m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.userData={index:i,base:pos};scene.add(m);balls.push(m)});
- const lineMat=new THREE.LineBasicMaterial({color:'#aaa69b',transparent:true,opacity:.55});
- [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[1,7],[4,7]].forEach(([a,b])=>{let g=new THREE.BufferGeometry().setFromPoints([balls[a].position,balls[b].position]);let l=new THREE.Line(g,lineMat);l.userData.edge=[a,b];scene.add(l)});
+ // No predefined relationship lines: colors drift independently.
  let rayTargets=balls;
  canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);let hits=raycaster.intersectObjects(rayTargets);if(hits.length)selectNode(hits[0].object.userData.index)});
- function selectNode(i){selected=i;balls.forEach((b,j)=>{b.scale.setScalar(j===i?1.62:.76);b.material.emissive.set(j===i?'#49372f':'#000000');b.material.emissiveIntensity=j===i?.35:0});const related=[[1,6,7],[0,2,7],[1,3,4],[2,4,7],[2,3,5],[4,6,7],[0,5,7],[0,1,4]][i];const panel=document.getElementById('selectionPanel');panel.classList.add('visible');document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];document.getElementById('selection').innerHTML=`<p>關聯色彩：${related.map(j=>names[j]).join('、')}</p><div class="smallcaps" style="margin:18px 0 8px">RELATED PALETTES</div>${palettes.filter(p=>p.colors.includes(hexes[i])).map(p=>`<button class="related-palette" onclick="showPalette(${palettes.indexOf(p)})"><span class="mini-swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>${p.name} <small>↗</small></span></button>`).join('')||'目前沒有對應的示範色票'}`;}
+ function selectNode(i){selected=i;balls.forEach((b,j)=>{b.scale.setScalar(j===i?1.9:1);b.material.emissive.set('#000000');b.material.emissiveIntensity=0});const panel=document.getElementById('selectionPanel');panel.classList.add('visible');document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];document.getElementById('selection').innerHTML=`<p>選擇包含這個顏色的色彩組合，再查看材質、圖樣與色彩比例。</p><div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS</div>${palettes.filter(p=>p.colors.includes(hexes[i])).map(p=>`<button class="related-palette" onclick="showPalette(${palettes.indexOf(p)})"><span class="mini-swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>${p.name} <small>↗</small></span></button>`).join('')||'目前沒有對應的示範色票'}`;}
  let dragging=false,lastX=0,lastY=0;canvas.addEventListener('pointermove',e=>{if(dragging){scene.rotation.y+=(e.clientX-lastX)*.005;scene.rotation.x+=(e.clientY-lastY)*.003;lastX=e.clientX;lastY=e.clientY}});canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});window.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
- function tick(t){anim=requestAnimationFrame(tick);balls.forEach((b,i)=>{let [x,y,z]=b.userData.base;b.position.y=y+Math.sin(t*.0007+i*1.7)*.22;b.position.x=x+Math.cos(t*.00045+i)*.12});scene.children.forEach(o=>{if(o.isLine&&o.userData.edge){let [a,b]=o.userData.edge;o.geometry.setFromPoints([balls[a].position,balls[b].position])}});renderer.render(scene,camera)}tick(0);
+ function tick(t){anim=requestAnimationFrame(tick);balls.forEach((b,i)=>{let [x,y,z]=b.userData.base;let tx=selected===i?0:x+Math.cos(t*.00022+i*1.3)*.22;let ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;b.material.transparent=selected!==-1&&selected!==i;b.material.opacity=selected!==-1&&selected!==i?.35:1});renderer.render(scene,camera)}tick(0);
  window.addEventListener('resize',()=>{if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});
 }
 function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');selected=-1}
 buildPaletteList();
-document.querySelectorAll('.county').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('.county').forEach(c=>c.style.opacity='.42');el.style.opacity='1';let name=el.dataset.county;document.getElementById('countyTitle').textContent=name;let idx=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(name))%palettes.length;let p=palettes[idx];document.getElementById('countyText').textContent='此縣市的代表色票為示範指派，尚未經採集與統計驗證。正式版將依建築樣本數、色彩出現率與相對其他地區的差異度計算。';document.getElementById('countyPalette').innerHTML=`<button class="palette-card" style="width:100%;margin-top:12px;text-align:left" onclick="showPalette(${idx})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>查看色票細節 ↗</small></button>`}));
+document.querySelectorAll('.county').forEach(el=>{el.addEventListener('mouseenter',()=>{document.getElementById('countyTitle').textContent=el.dataset.county;document.getElementById('countyText').textContent='點擊行政區，查看該地區的色彩組合。'});el.addEventListener('click',()=>{document.querySelectorAll('.county').forEach(c=>c.style.opacity='1');let name=el.dataset.county;document.getElementById('countyTitle').textContent=name;let idx=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(name))%palettes.length;let top=palettes.slice(idx,idx+3);if(top.length<3)top=top.concat(palettes.slice(0,3-top.length));document.getElementById('countyText').textContent='選取行政區後顯示的色彩組合與案例。以下為介面示意，尚未經實際採集與統計。';document.getElementById('countyPalette').innerHTML=top.map((q,j)=>'<button class="related-palette" onclick="showPalette('+palettes.indexOf(q)+')"><span class="mini-swatches">'+q.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span><b>TOP '+(j+1)+'</b>　'+q.name+'<small>案例示意 · 查看說明 ↗</small></span></button>').join('')+'<p class="notice">Top 3 與案例目前僅為介面示意，並非實際統計排名。</p>'});});
 
 const fpData = {
- geometry:{number:"01 / GEOMETRY",title:"GEOMETRY",description:"幾何與立面構成。觀察開口、比例、凹凸、分割，以及構件如何組成立面。",items:[["單開口","一個主要窗洞；可再觀察位置、寬高比例與牆面留白。"],["多開口","兩個以上窗洞；記錄數量、寬窄組合與排列節奏。"],["特殊形式","不規則、非對稱或複合式開口。"],["立面比例","窗洞、牆面、樓層與整體立面的比例關係。"],["凹凸與分割","凹槽、凸出、水平／垂直分割及立面層次。"],["構件排列","窗框、陽台、欄杆與其他構件的相對位置。"]]},
+ geometry:{number:"01 / OPENINGS",title:"OPENINGS & FACADES",description:"只觀察開窗形式與立面構成：窗洞數量、位置、比例、排列，以及窗洞與牆面的關係。",items:[["單一開口","置中、左偏、右偏；全開或局部開口。"],["多重開口","雙開、三開、四開以上；寬窄相同或交錯。"],["開口排列","等距、非等距、水平排列、垂直排列。"],["窗洞比例","窗寬、窗高、寬高比，以及窗洞與牆面的比例。"],["立面構成","窗間牆、窗框、外凸裝飾、陽台與立面分割。"]]},
  texture:{number:"02 / TEXTURE",title:"TEXTURE",description:"材質紋理。記錄表面材料、顆粒、裂痕、反光與觸覺般的視覺特徵。",items:[["石材裂痕","天然裂紋、斷面、風化與磨耗痕跡。"],["洗石子顆粒","顆粒尺寸、密度、分布與骨材色彩。"],["水泥肌理","模板痕、抹痕、孔洞、粗糙或平滑表面。"],["釉面與反光","釉面質感、光澤、反射與不同光照下的色彩變化。"],["其他表面","塗料、金屬、玻璃與複合材質的表面特徵。"]]},
  pattern:{number:"03 / PATTERN",title:"PATTERN",description:"排列與重複圖樣。觀察單元如何組合、變化，以及圖樣在不同尺度下的節奏。",items:[["馬賽克排列","單元尺寸、拼接方式、跳色與接縫。"],["規則重複","固定單元、等距排列與週期性變化。"],["隨機排列","沒有明顯固定順序的單元分布。"],["半隨機排列","存在局部規則，但整體帶有變化。"],["方向性圖樣","沿水平、垂直、斜向或曲線方向延展。"]]},
  ornament:{number:"04 / ORNAMENT",title:"ORNAMENT",description:"裝飾與圖騰。記錄附加於立面或材質表面的裝飾構件、圖像與象徵形式。",items:[["水泥裝飾","預鑄或現場製作的水泥裝飾構件。"],["浮雕與凹雕","表面起伏、刻線與立體圖像。"],["花磚","具裝飾性圖案的單片或組合磁磚。"],["雕刻","石材、木材或其他材料上的刻紋與造型。"],["圖騰與符號","具象、抽象、象徵性或地方性的視覺符號。"]]}
