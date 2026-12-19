@@ -514,7 +514,7 @@ function initNetwork(){
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight);
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
- const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,(Math.random()-.5)*.4]);
+ const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,0]);
  const geo=new THREE.CircleGeometry(.48,64);
  positions.forEach((pos,i)=>{
   const mat=new THREE.MeshBasicMaterial({color:hexes[i],side:THREE.DoubleSide});
@@ -532,22 +532,11 @@ function initNetwork(){
  function drawRelations(){
   relationLines.forEach(o=>{scene.remove(o);o.geometry.dispose();o.material.dispose()});relationLines=[];
   if(selected<0)return;
-  const related=relatedIndices(selected);
-  // Main spokes: reveal the selected color's immediate relationships only after selection.
-  related.forEach(j=>{
+  // Every relationship radiates directly from the selected main color.
+  relatedIndices(selected).forEach(j=>{
    const geometry=new THREE.BufferGeometry().setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
-   const material=new THREE.LineBasicMaterial({color:'#555b63',transparent:true,opacity:.88,depthTest:false});
+   const material=new THREE.LineBasicMaterial({color:'#777a78',transparent:true,opacity:.72,depthTest:false});
    const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData={from:selected,to:j,kind:'spoke'};
-   scene.add(line);relationLines.push(line);
-  });
-  // Each palette containing the selected color becomes a small branch.
-  // Shared two-color bases naturally create parallel branches to alternate colors.
-  palettes.filter(p=>p.colors.includes(hexes[selected])).forEach(p=>{
-   const pair=p.colors.map(c=>hexes.indexOf(c)).filter(j=>j!==selected&&j>=0);
-   if(pair.length!==2)return;
-   const geometry=new THREE.BufferGeometry().setFromPoints([balls[pair[0]].position.clone(),balls[pair[1]].position.clone()]);
-   const material=new THREE.LineBasicMaterial({color:'#9a9d95',transparent:true,opacity:.68,depthTest:false});
-   const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData={from:pair[0],to:pair[1],kind:'branch'};
    scene.add(line);relationLines.push(line);
   });
  }
@@ -560,9 +549,10 @@ function initNetwork(){
  }
  function selectNode(i){
   selected=i;
+  const relatedSet=new Set(relatedIndices(i));
   balls.forEach((b,j)=>{
-   b.scale.setScalar(j===i?2.35:1);
-   b.material.opacity=(j===i||relatedIndices(i).includes(j))?1:.22;
+   b.scale.setScalar(j===i?2.8:(relatedSet.has(j)?.88:.38));
+   b.material.opacity=j===i?1:(relatedSet.has(j)?.92:.12);
    b.material.transparent=true;
   });
   const panel=document.getElementById('selectionPanel');panel.classList.add('visible');
@@ -571,7 +561,7 @@ function initNetwork(){
   const related=relatedIndices(i);
   const combinations=palettes.map((p,index)=>({p,index})).filter(x=>x.p.colors.includes(hexes[i]));
   document.getElementById('selection').innerHTML=
-   '<p>選取的顏色會向外展開關係。實線連結共同出現在色票中的顏色；較淡的支線連結同一組合中的另外兩色。若兩色基礎相同、第三色不同，會形成平行分支。</p>'+
+   '<p>所有關聯都由主色直接向外連結。以奶油黃與墨黑為共同基礎，延伸出「黃・紅・黑」與「黃・黑・灰」兩組；其他無關顏色會縮小並淡出。</p>'+
    '<div class="smallcaps" style="margin:18px 0 8px">RELATED COLORS / 關聯顏色</div>'+
    related.map(j=>'<button class="related-palette" onclick="window.selectAtlasColor('+j+')"><span class="mini-swatches"><i style="background:'+hexes[j]+'"></i></span><span>'+names[j]+'　<small>'+hexes[j]+' ↗</small></span></button>').join('')+
    '<div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS / 組合分支</div>'+
