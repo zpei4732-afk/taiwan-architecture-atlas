@@ -1063,8 +1063,9 @@ function regionAtlasData(category){
  return groups.flatMap(([key,g])=>g.items.map((it,i)=>({id:key+"-"+i,name:it[0],desc:region+"示意觀察｜"+note+"；"+it[1],kind:key.toUpperCase(),sourceIndex:i,group:key,colors:[["#b8a48b"],["#718778"],["#888983"]][(i+region.length)%3]})));
 }
 function regionAtlasTitle(){return regionAtlasState.category==="color"?"色彩":"FORM & PATTERN";}
-function regionAtlasSetPage(page,item=null){
+function regionAtlasSetPage(page,item=null,group=null){
  regionAtlasState.page=page;regionAtlasState.item=item;
+ if(group!==null)regionAtlasState.group=group;else if(page==="overview")regionAtlasState.group=null;
  regionAtlasRender();
  document.getElementById("regionDetail").scrollTo({top:0,behavior:"smooth"});
 }
