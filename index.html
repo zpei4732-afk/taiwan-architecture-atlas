@@ -766,7 +766,12 @@ const fpData = {
 };
 const fpAttributes = ["Regular","Repetitive","Random","Semi-random","Organic","Directional"];
 function fpGeometryThumb(i){return '<svg viewBox="0 0 180 110" aria-hidden="true"><g fill="none" stroke="#555" stroke-width="2"><path d="M18 94V30l72-17 72 17v64z M18 38h144 M90 13v81"/><path d="M30 48h35v46H30z M112 48h35v46h-35z M35 58h25m-25 12h25m-25 12h25m57-24h25m-25 12h25m-25 12h25"/></g></svg>';}
-function mountGeometryLevels(){const host=document.getElementById("geometryLevels");["fpLevel2","fpLevel3"].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==host)host.appendChild(el);});}
+function fpCategoryThumb(key,i){
+ if(key==="texture")return '<svg viewBox="0 0 180 90"><rect x="12" y="10" width="156" height="70" fill="#d8d5cd"/><path d="M12 27l40-8 26 12-18 18 22 31M90 10l-8 24 22 14-12 32M140 10l-8 26 36 12" fill="none" stroke="#aaa69e" stroke-width="2"/><circle cx="38" cy="56" r="3" fill="#aaa69e"/><circle cx="120" cy="62" r="4" fill="#aaa69e"/></svg>';
+ if(key==="pattern")return '<svg viewBox="0 0 180 90"><g fill="none" stroke="#777" stroke-width="1.5">'+Array.from({length:5},(_,x)=>Array.from({length:3},(_,y)=>'<rect x="'+(18+x*29)+'" y="'+(8+y*25)+'" width="24" height="20"/>').join("")).join("")+'</g></svg>';
+ return '<svg viewBox="0 0 180 90"><g fill="none" stroke="#777" stroke-width="2"><path d="M90 8l18 20 28-3-8 27 18 20-28 5-28 12-28-12-28-5 18-20-8-27 28 3z"/><circle cx="90" cy="49" r="17"/><path d="M90 32v34M73 49h34"/></g></svg>';
+}
+function mountGeometryLevels(){const host=document.getElementById(fpCategory==="geometry"?"geometryLevels":"shape");["fpLevel2","fpLevel3"].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==host)host.appendChild(el);});}
 mountGeometryLevels();
 let fpCategory = "geometry";
 let regionMode='color';
@@ -796,7 +801,8 @@ function fpShowLevel(n){
  document.getElementById("fpLevel1").hidden = n !== 1;
  document.getElementById("fpLevel2").hidden = n !== 2;
  document.getElementById("fpLevel3").hidden = n !== 3;
- const ix=document.querySelector("#"+(fpCategory==="geometry"?"geometry":"shape")+" .fp-index");
+ const activeGeometry=document.getElementById("geometry").classList.contains("active");
+ const ix=document.querySelector("#"+(activeGeometry?"geometry":"shape")+" .fp-index");
  if(ix)ix.textContent=fpCategory==="geometry"?(n===2?"01 — 05":"0"+n+" / 03"):(n===1?"01 — 03":"0"+n+" / 03");
 }
 const fpDemoBuildings={
@@ -813,6 +819,7 @@ const fpDemoFrequency={
 };
 function fpOpenCategory(key){
  fpCategory = key;
+ mountGeometryLevels();
  const d = fpData[key];
  document.getElementById("fpCategoryNumber").textContent = d.number;
  document.getElementById("fpCategoryTitle").textContent = d.title;
@@ -820,7 +827,7 @@ function fpOpenCategory(key){
  document.getElementById("fpCrumbCategory").textContent = d.title;
  const freq=key==="geometry"?fpDemoFrequency.geometry:[],max=freq.length?Math.max(...freq.map(x=>x[1])):1;
  document.getElementById("fpFrequency").innerHTML=key==="geometry"?'<div class="smallcaps">REGIONAL OCCURRENCE / DEMO</div><h3>各地區出現頻率</h3><div class="fp-frequency-grid">'+freq.map(x=>'<div class="fp-frequency-item">'+x[0]+'<div class="fp-frequency-track"><div class="fp-frequency-fill" style="width:'+(x[1]/max*100)+'%"></div></div><span class="fp-frequency-count">'+x[1]+' <small>筆示範紀錄</small></span></div>').join('')+'</div><p class="demo-note">目前為假資料，僅示範地區比較；正式統計需以有來源的建築調查筆數計算。</p>':'';
- document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>key==="geometry"?'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryThumb(i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>':'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><span class="fp-sub-index">0'+(i+1)+'</span><span><b>'+item[0]+'</b><small>'+item[1]+'</small></span><span>↗</span></button>').join("");
+ document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>key==="geometry"?'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryThumb(i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>':'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpCategoryThumb(key,i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>').join("");
  fpShowLevel(2);
 }
 function fpOpenSubcategory(i){
