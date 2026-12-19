@@ -1733,7 +1733,7 @@ function fpOpenGeometryGroup(i){
  document.getElementById("fpCasesTitle").textContent=group.name;
  document.getElementById("fpCasesDescription").textContent=group.desc;
  document.getElementById("fpCasesGrid").innerHTML=group.types.map((t,j)=>'<button class="fp-case-card" onclick="fpOpenGeometryType('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join("");
- fpShowLevel(4);fpAttachGeometryStats("fpLevel4",group.types.map(t=>({name:t[0]})));
+ fpShowLevel(4);fpAttachGeometryStats("fpLevel4",group.types.map(t=>({name:t[0]})),{category:geometryHierarchy[geometryGroupIndex].name,parent:group.name,level:"types"});
 }
 function fpOpenGeometryType(i){
  geometryFamilyIndex=i;
@@ -1743,7 +1743,7 @@ function fpOpenGeometryType(i){
  document.getElementById("fpGeometryVariantsDescription").textContent="選擇一種具體形式，進入建物詳細頁。";
  document.getElementById("fpGeometryVariantsGrid").innerHTML=variants.map((v,j)=>'<button class="fp-case-card" onclick="fpOpenGeometryVariant('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+v.name+'</b><small>'+v.desc+'</small></button>').join("");
  fpShowLevel(5);
- fpAttachGeometryStats("fpLevel5",variants.map(v=>({name:v.name})));
+
 }
 function fpOpenGeometryVariant(i){
  geometryVariantIndex=i;
