@@ -961,12 +961,6 @@ function fpRenderTags(){
 }
 function fpToggleTag(el){el.classList.toggle("active");}
 
-let atlasLevelHistory=[];
-function fpCurrentLevel(){
- for(let n=5;n>=1;n--){const el=document.getElementById("fpLevel"+n);if(el&&!el.hidden)return n;}
- return 1;
-}
-let atlasLevelHistory=[];
 function fpCurrentLevel(){
  for(let n=5;n>=1;n--){const el=document.getElementById("fpLevel"+n);if(el&&!el.hidden)return n;}
  return 1;
