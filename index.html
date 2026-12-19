@@ -1021,7 +1021,7 @@ function returnFromShapePalette(){
  const targetView=c.category==="geometry"?"geometry":"shape";
  if(atlasViewHistory[atlasViewHistory.length-1]===targetView)atlasViewHistory.pop();
  atlasOpenViewBase(targetView);atlasLevelHistory=[];
- fpOpenCategory(c.category);
+ if(targetView==="shape")fpOpenCategory(c.category);
  if(Number.isInteger(c.item))fpOpenSubcategory(c.item);
  if(Number.isInteger(c.leaf))fpOpenItem(c.leaf);
  if(Number.isInteger(c.caseIndex))fpOpenCase(c.caseIndex);
@@ -1121,7 +1121,7 @@ function returnFromShapeBuildingMap(){
  const targetView=c.category==="geometry"?"geometry":"shape";
  if(atlasViewHistory[atlasViewHistory.length-1]==="region")atlasViewHistory.pop();
  atlasOpenViewBase(targetView);atlasLevelHistory=[];
- fpOpenCategory(c.category);
+ if(targetView==="shape")fpOpenCategory(c.category);
  if(Number.isInteger(c.item))fpOpenSubcategory(c.item);
  if(Number.isInteger(c.leaf))fpOpenItem(c.leaf);
  if(Number.isInteger(c.caseIndex))fpOpenCase(c.caseIndex);
