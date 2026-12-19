@@ -354,6 +354,16 @@ button:focus-visible{outline-color:#555555}
  .landing-index{left:28px;bottom:24px;font-size:8px}
 }
 .map-mode-switch{display:flex;border:1px solid #deded9}.map-mode-switch button{border:0;border-right:1px solid #deded9;padding:8px 16px;background:#fff;color:#666;font:inherit;font-size:11px}.map-mode-switch button:last-child{border-right:0}.map-mode-switch button.active{background:#222;color:#fff}.map-controls{gap:14px;flex-wrap:wrap}.form-symbol{width:64px;flex:none;text-align:center;font-size:22px;color:#666}@media(max-width:760px){.map-mode-switch button{padding:8px 13px}}
+
+/* Keep all three landing choices visible and restore the floating radial network layout. */
+#home .landing-menu{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:clamp(14px,2.5vh,24px)!important;z-index:8!important}
+#home .landing-menu>.landing-choice{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:none!important;min-height:1.25em!important}
+#color .layout{display:block;position:relative}
+#color .canvasbox{height:calc(100vh - 135px);min-height:450px;background:#fff;border:0;position:relative;overflow:hidden}
+#network{width:100%;height:100%;display:block;touch-action:none}
+#color .side{display:none;position:absolute;z-index:5;right:18px;top:50%;transform:translateY(-50%);width:min(310px,calc(100% - 36px));min-height:0;max-height:70%;overflow:auto;background:#fff;border:1px solid #eee}
+#color .side.visible{display:block}
+@media(max-width:760px){#home .landing-menu{top:38%;gap:16px!important}#color .canvasbox{height:calc(100vh - 125px);min-height:430px}#color .side{top:auto;bottom:16px;right:12px;transform:none;width:calc(100% - 24px);max-height:48%}}
 </style>
 </head>
 <body>
@@ -365,17 +375,7 @@ button:focus-visible{outline-color:#555555}
   <div class="landing-menu" aria-label="探索方式">
    <button class="landing-choice is-selected" data-choice="color" type="button" onclick="landingChoose('color',true)" onmouseenter="landingChoose('color',false)" onfocus="landingChoose('color',false)">色彩</button>
    <button class="landing-choice" data-choice="region" type="button" onclick="landingChoose('region',true)" onmouseenter="landingChoose('region',false)" onfocus="landingChoose('region',false)">地區</button>
-   <button class="landing-choice landing-choice-shape" data-choice="shape" type="button" onclick="landingChoose('shape',true)" onmouseenter="landingChoose('shape',false)" onfocus="landingChoose('shape',false)">
-    <span>形態</span>
-    <svg viewBox="0 0 112 66" aria-hidden="true" focusable="false">
-     <g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 57V22L56 7l48 15v35M4 57h104M14 25l42-13 42 13M18 29h76M18 29v28m76-28v28"/>
-      <path d="M25 34h14v23H25zM46 34h20v23H46zM73 34h14v23H73z"/>
-      <path d="M29 38h6m-6 5h6m-6 5h6m-6 5h6M51 39h10m-10 5h10m-10 5h10m-10 5h10M77 38h6m-6 5h6m-6 5h6m-6 5h6"/>
-      <path d="M8 22l48-15 48 15M4 61h104"/>
-     </g>
-    </svg>
-   </button>
+   <button class="landing-choice" data-choice="shape" type="button" onclick='landingChoose("shape",true)' onmouseenter='landingChoose("shape",false)' onfocus='landingChoose("shape",false)'>形態</button>
   </div>
   <aside class="landing-detail" id="landingDetail" aria-live="polite">
    <p id="landingDescription"></p>
@@ -387,7 +387,7 @@ button:focus-visible{outline-color:#555555}
 
 <section id="color" class="view">
  <div class="color-tools"><button class="quiet-link" onclick="openView('home')">← 返回入口</button><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
- <div class="evolution-layout"><div class="evolution-scroll"><div class="evolution-heading"><span>LEVEL 01 / 雙色基礎組合</span><span>LEVEL 02 / 三色延伸組合</span></div><div id="evolutionTree" class="evolution-tree" aria-label="色彩組合演化關係圖"></div><div class="canvasnote">SHARED COLOR PAIRS　·　PARALLEL BRANCHES</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COMBINATION</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">目前為示範資料；雙色基礎組合由現有三色示範色票推導。</div></aside></div>
+ <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">DRAG TO ROTATE　·　SCROLL TO ZOOM</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COLOR</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">顏色關係與色票目前為示範資料。</div></aside></div>
 </section>
 
 <section id="palettes" class="view">
@@ -497,85 +497,108 @@ function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
- const host=document.getElementById('evolutionTree');
- if(!host||!document.getElementById('color').classList.contains('active'))return;
- if(host.dataset.built==='true')return;
- host.dataset.built='true';
- const pairMap=new Map();
- palettes.forEach((p,index)=>{
-  const colors=p.colors.map(c=>hexes.indexOf(c)).sort((a,b)=>a-b);
-  for(let a=0;a<colors.length;a++)for(let b=a+1;b<colors.length;b++){
-   const key=colors[a]+'-'+colors[b];
-   if(!pairMap.has(key))pairMap.set(key,{key,colors:[colors[a],colors[b]],children:[]});
-   pairMap.get(key).children.push(index);
-  }
+ const canvas=document.getElementById('network');
+ if(!canvas||!document.getElementById('color').classList.contains('active'))return;
+ if(!window.THREE){canvas.outerHTML='<div style="padding:30px">Three.js 載入失敗。請確認網路連線後重新整理。</div>';return}
+ if(renderer){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();return}
+ scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
+ camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(0,0,14);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight);
+ raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+ const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,(Math.random()-.5)*.4]);
+ const geo=new THREE.CircleGeometry(.48,64);
+ positions.forEach((pos,i)=>{
+  const mat=new THREE.MeshBasicMaterial({color:hexes[i],side:THREE.DoubleSide});
+  const disc=new THREE.Mesh(geo,mat);disc.position.set(...pos);
+  disc.userData={index:i,base:pos};disc.renderOrder=2;scene.add(disc);balls.push(disc);
  });
- const pairs=[...pairMap.values()];
- const width=Math.max(1120,pairs.length*92+80),height=510;
- const pairY=116,tripleY=365;
- const pairX=new Map(pairs.map((p,i)=>[p.key,45+(i+.5)*(width-90)/pairs.length]));
- const tripleX=palettes.map((p,i)=>100+(i+.5)*(width-200)/palettes.length);
- const edges=[];
- palettes.forEach((p,pi)=>{
-  const ids=p.colors.map(c=>hexes.indexOf(c)).sort((a,b)=>a-b);
-  for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){
-   const key=ids[a]+'-'+ids[b],x1=pairX.get(key),x2=tripleX[pi];
-   edges.push('<path class="evo-edge" d="M '+x1+' '+(pairY+40)+' C '+x1+' 245, '+x2+' 235, '+x2+' '+(tripleY-42)+'"/>');
-  }
- });
- function nodeMarkup(colors,cx,cy,r,title,sub,type,key){
-  const angles=colors.length===2?[-35,35]:[-90,30,150];
-  const dots=colors.map((idx,i)=>{
-   const angle=angles[i]*Math.PI/180,rr=colors.length===2?14:15;
-   const x=cx+Math.cos(angle)*rr,y=cy+Math.sin(angle)*rr;
-   return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+hexes[idx]+'" stroke="#fff" stroke-width="1.2"/>';
-  }).join('');
-  return '<g class="evo-node" role="button" tabindex="0" data-type="'+type+'" data-key="'+key+'" aria-label="'+title+'"><circle class="evo-ring" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>'+dots+'<text x="'+cx+'" y="'+(cy+r+19)+'">'+title+'</text><text class="evo-caption" x="'+cx+'" y="'+(cy+r+33)+'">'+sub+'</text></g>';
+ let pointerStart=null,dragging=false,lastX=0,lastY=0;
+ function relatedIndices(i){
+  const found=new Set();
+  palettes.filter(p=>p.colors.includes(hexes[i])).forEach(p=>p.colors.forEach(c=>{
+   const j=hexes.indexOf(c);if(j!==-1&&j!==i)found.add(j);
+  }));
+  return [...found];
  }
- const pairNodes=pairs.map((p,i)=>nodeMarkup(p.colors,pairX.get(p.key),pairY,34,p.colors.map(k=>names[k]).join('・'),p.children.length+' 個延伸組合','pair',p.key)).join('');
- const tripleNodes=palettes.map((p,i)=>nodeMarkup(p.colors.map(c=>hexes.indexOf(c)),tripleX[i],tripleY,39,p.name,'PALETTE '+p.id,'triple',String(i))).join('');
- host.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="group" aria-label="雙色組合連接至三色延伸組合">'+edges.join('')+pairNodes+tripleNodes+'</svg>';
- function chooseNode(el){
-  host.querySelectorAll('.evo-node').forEach(n=>n.classList.toggle('selected',n===el));
-  const type=el.dataset.type,key=el.dataset.key;
-  const panel=document.getElementById('selectionPanel');
-  panel.classList.add('visible');
-  let title='',body='';
-  if(type==='pair'){
-   const pair=pairs.find(p=>p.key===key);
-   const indices=pair.children;
-   title=pair.colors.map(i=>names[i]).join('・');
-   body='<p>這組雙色是共同基礎。以下三色組合都包含這兩個顏色，因此從同一分支平行延伸。</p><div class="smallcaps" style="margin:18px 0 8px">PARALLEL EXTENSIONS</div>'+
-    indices.map(i=>'<button class="related-palette" onclick="window.selectEvolutionNode(\'triple\','+i+')"><span class="mini-swatches">'+palettes[i].colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+palettes[i].name+' <small>↗</small></span></button>').join('');
-  }else{
-   const i=Number(key),p=palettes[i];
-   title=p.name;
-   const ids=p.colors.map(c=>hexes.indexOf(c)).sort((a,b)=>a-b);
-   const parentPairs=[];
-   for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){
-    const k=ids[a]+'-'+ids[b],pair=pairs.find(q=>q.key===k);
-    if(pair)parentPairs.push(pair);
-   }
-   body='<p>這組三色組合由以下雙色基礎共同連結。每個基礎也可能延伸出其他平行組合。</p><div class="smallcaps" style="margin:18px 0 8px">SHARED PAIR BASES</div>'+
-    parentPairs.map(q=>'<button class="related-palette" onclick="window.selectEvolutionNode(\'pair\',\''+q.key+'\')"><span class="mini-swatches"><i style="background:'+hexes[q.colors[0]]+'"></i><i style="background:'+hexes[q.colors[1]]+'"></i></span><span>'+q.colors.map(k=>names[k]).join('・')+' <small>↗</small></span></button>').join('')+
-    '<button class="related-palette" onclick="showPalette('+i+')"><span>查看材質、比例與圖樣細節 ↗</span></button>';
-  }
-  document.getElementById('nodeTitle').textContent=title;
-  document.getElementById('selection').innerHTML=body;
+ function drawRelations(){
+  relationLines.forEach(o=>{scene.remove(o);o.geometry.dispose();o.material.dispose()});relationLines=[];
+  if(selected<0)return;
+  relatedIndices(selected).forEach(j=>{
+   const geometry=new THREE.BufferGeometry().setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
+   const material=new THREE.LineBasicMaterial({color:'#555b63',transparent:true,opacity:.95,depthTest:false});
+   const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData.target=j;
+   scene.add(line);relationLines.push(line);
+  });
  }
- host.querySelectorAll('.evo-node').forEach(el=>{
-  el.addEventListener('click',()=>chooseNode(el));
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseNode(el)}});
+ function updateRelationLines(){
+  if(selected<0)return;
+  relationLines.forEach(line=>{
+   const j=line.userData.target;
+   line.geometry.setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
+  });
+ }
+ function selectNode(i){
+  selected=i;
+  balls.forEach((b,j)=>{
+   b.scale.setScalar(j===i?2.35:1);
+   b.material.opacity=(j===i||relatedIndices(i).includes(j))?1:.22;
+   b.material.transparent=true;
+  });
+  const panel=document.getElementById('selectionPanel');panel.classList.remove('visible');
+  document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];
+  const related=relatedIndices(i);
+  const combinations=palettes.map((p,index)=>({p,index})).filter(x=>x.p.colors.includes(hexes[i]));
+  document.getElementById('selection').innerHTML=
+   '<p>中心顏色與其他色塊之間的連線，代表它們共同出現在同一組示範色票中。點選連線端點，可切換中心顏色。</p>'+
+   '<div class="smallcaps" style="margin:18px 0 8px">RELATED COLORS</div>'+
+   related.map(j=>'<button class="related-palette" onclick="window.selectAtlasColor('+j+')"><span class="mini-swatches"><i style="background:'+hexes[j]+'"></i></span><span>'+names[j]+'　<small>'+hexes[j]+' ↗</small></span></button>').join('')+
+   '<div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS</div>'+
+   combinations.map(x=>'<button class="related-palette" onclick="showPalette('+x.index+')"><span class="mini-swatches">'+x.p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+x.p.name+' <small>↗</small></span></button>').join('')+
+   '<div class="notice">顏色關係與色票目前為示範資料。</div>';
+  drawRelations();
+ }
+ window.selectAtlasColor=selectNode;
+ canvas.addEventListener('pointerdown',e=>{
+  pointerStart={x:e.clientX,y:e.clientY};dragging=false;lastX=e.clientX;lastY=e.clientY;
  });
- window.selectEvolutionNode=(type,key)=>{
-  const el=host.querySelector('.evo-node[data-type="'+type+'"][data-key="'+key+'"]');
-  if(el){chooseNode(el);el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
- };
+ canvas.addEventListener('pointermove',e=>{
+  if(!pointerStart)return;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  if(Math.abs(e.clientX-pointerStart.x)+Math.abs(e.clientY-pointerStart.y)>6)dragging=true;
+  if(dragging){scene.rotation.y+=dx*.003;scene.rotation.x+=dy*.002;lastX=e.clientX;lastY=e.clientY;}
+ });
+ canvas.addEventListener('pointerup',e=>{
+  if(!pointerStart)return;
+  if(!dragging){
+   const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+   raycaster.setFromCamera(mouse,camera);
+   const hits=raycaster.intersectObjects(balls);
+   if(hits.length)selectNode(hits[0].object.userData.index);
+   else if(selected!==-1)closeSelection();
+  }
+  pointerStart=null;dragging=false;
+ });
+ canvas.addEventListener('pointercancel',()=>{pointerStart=null;dragging=false});
+ canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
+ function tick(t){
+  anim=requestAnimationFrame(tick);
+  balls.forEach((b,i)=>{
+   const [x,y,z]=b.userData.base;
+   const tx=selected===i?0:x+Math.cos(t*.00022+i*1.3)*.22;
+   const ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;
+   b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;
+  });
+  if(selected!==-1)updateRelationLines();
+  renderer.render(scene,camera);
+ }
+ tick(0);
+ window.addEventListener('resize',()=>{
+  if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+ });
 }
-function closeSelection(){
- const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');
- document.querySelectorAll('#evolutionTree .evo-node').forEach(n=>n.classList.remove('selected'));
-}
+function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
 buildPaletteList();
 
 const mapSvg=document.getElementById('twmap');
