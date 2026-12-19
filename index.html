@@ -313,7 +313,7 @@ button:focus-visible{outline-color:#555555}
 .landing-menu{position:absolute;z-index:2;left:clamp(28px,8vw,120px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .landing-choice{border:0;background:none;padding:3px 0;color:rgba(35,35,32,.48);font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;line-height:1.25;cursor:pointer;transition:color .2s,transform .25s}
 .landing-choice:hover,.landing-choice.is-selected{color:#22221f;transform:translateX(5px)}
-.landing-detail{position:absolute;z-index:2;left:clamp(280px,40vw,570px);top:50%;transform:translateY(-50%);width:min(300px,32vw);padding:20px 0 20px 22px;border-left:1px solid rgba(40,40,36,.45);opacity:1;transition:opacity .2s}
+.landing-detail{position:absolute;z-index:2;left:clamp(280px,40vw,570px);top:50%;transform:translateY(-50%);width:min(300px,32vw);padding:20px 0 20px 22px;border-left:1px solid rgba(40,40,36,.45);opacity:0;pointer-events:none;transition:opacity .2s}.landing-detail.is-revealed{opacity:1;pointer-events:auto}
 .landing-detail p{font-size:13px;line-height:2;color:#45443f;margin:0 0 20px}
 .landing-detail button{border:0;border-bottom:1px solid #77756e;background:none;padding:0 0 7px;color:#292925;font-size:12px;letter-spacing:.08em;cursor:pointer}
 .landing-detail button span{padding-left:14px}
@@ -334,8 +334,8 @@ button:focus-visible{outline-color:#555555}
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">FORM &amp; PATTERN</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
 <section id="home" class="view active">
- <div class="landing-explore" id="landingExplore">
-  <div class="landing-visual" id="landingVisual" role="img" aria-label="台灣建築影像"></div>
+ <div class="landing-explore" id="landingExplore" onmouseleave="landingHideDetail()">
+  <div class="landing-visual" id="landingVisual" role="img" aria-label="台灣建築影像" style="background-image:url('https://www.fountain.org.tw/upload/repository/b503cae7eeb0c930c64b222c08b1fda6image_normal.jpg')"></div>
   <div class="landing-menu" aria-label="探索方式">
    <button class="landing-choice is-selected" data-choice="color" type="button" onclick="landingChoose('color',true)" onmouseenter="landingChoose('color',false)" onfocus="landingChoose('color',false)">色彩</button>
    <button class="landing-choice" data-choice="region" type="button" onclick="landingChoose('region',true)" onmouseenter="landingChoose('region',false)" onfocus="landingChoose('region',false)">地區</button>
@@ -426,9 +426,10 @@ function landingChoose(key,clicked){
  visual.setAttribute('aria-label',item.alt);
  document.getElementById('landingDescription').textContent=item.description;
  const detail=document.getElementById('landingDetail');
- detail.classList.toggle('is-revealed',!!clicked);
+ detail.classList.add('is-revealed');
 }
 
+function landingHideDetail(){document.getElementById('landingDetail')?.classList.remove('is-revealed')}
 function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');const colorViews=['color','palettes','paletteDetail'];document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection()}
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
