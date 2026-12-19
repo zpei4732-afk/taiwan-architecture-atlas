@@ -136,7 +136,7 @@ html,body{background:#fff}.top{background:rgba(255,255,255,.96);border-bottom:1p
 .fp-subcategory:hover{background:#fafaf8}.fp-sub-index{font:12px Georgia,serif;color:#999}
 .fp-subcategory b{font-size:14px;font-weight:400}.fp-subcategory small{display:block;color:#999;font-size:10px;margin-top:5px}
 .fp-subcategory span:last-child{text-align:right;color:#888}
-.fp-case-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.7fr);gap:35px;padding-top:26px}
+.fp-geometry-main{display:flex;width:100%;margin:12px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}.fp-frequency{margin:22px 0 28px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.fp-frequency h3{font:22px var(--serif);font-weight:400;margin:7px 0 14px}.fp-frequency-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.fp-frequency-item{font-size:10px;color:var(--muted)}.fp-frequency-track{height:5px;background:#eee;margin:8px 0}.fp-frequency-fill{height:5px;background:#555}.fp-frequency-count{font-size:12px;color:var(--ink)}.fp-building-links{margin-top:12px}.fp-building-link{display:flex;justify-content:space-between;gap:15px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:var(--ink)}.fp-building-link:hover{color:var(--red)}.fp-building-link small{display:block;margin-top:4px;color:var(--muted)}.fp-building-link span:last-child{white-space:nowrap}.fp-case-meta>div>span{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted)}@media(max-width:760px){.fp-frequency-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.fp-case-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.7fr);gap:35px;padding-top:26px}
 .fp-case-visual{min-height:300px;border:1px solid #e1e1dc;display:flex;align-items:center;justify-content:center}
 .fp-line-placeholder{width:100%;padding:25px;color:#aaa;text-align:center}
 .fp-line-placeholder>span,.fp-line-placeholder>p{font-size:9px;letter-spacing:.12em}
@@ -433,8 +433,8 @@ button:focus-visible{outline-color:#555555}
  <div class="fp-heading"><div><div class="fp-kicker">03 / FORM &amp; PATTERN</div><h1>形態與圖樣</h1><div class="fp-subtitle">ARCHITECTURAL FORM / SURFACE LANGUAGE</div></div><div class="fp-index">01 — 04</div></div>
  <div id="fpLevel1" class="fp-level">
   <div class="fp-intro"><p>從建築開口、材質紋理、排列圖樣與裝飾構件，辨識地方建築的視覺語彙。</p><span class="fp-level-mark">LEVEL 01 / CATEGORIES</span></div>
+  <button class="fp-category fp-geometry-main" onclick="fpOpenCategory('geometry')"><span class="fp-number">01 / MAIN INDEX</span><span><b>GEOMETRY</b><small>獨立探索：開口、窗洞比例、立面構成與建築量體</small></span><span class="fp-arrow">↗</span></button>
   <div class="fp-categories">
-   <button class="fp-category" onclick="fpOpenCategory('geometry')"><span class="fp-number">01</span><span><b>GEOMETRY</b><small>開口、窗洞比例與立面構成</small></span><span class="fp-arrow">↗</span></button>
    <button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">02</span><span><b>TEXTURE</b><small>材質、表面肌理與反光</small></span><span class="fp-arrow">↗</span></button>
    <button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">03</span><span><b>PATTERN</b><small>單元排列、拼接與重複節奏</small></span><span class="fp-arrow">↗</span></button>
    <button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">04</span><span><b>ORNAMENT</b><small>裝飾構件、浮雕、花磚與圖騰</small></span><span class="fp-arrow">↗</span></button>
@@ -444,12 +444,12 @@ button:focus-visible{outline-color:#555555}
  <div id="fpLevel2" class="fp-level" hidden>
   <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><span id="fpCrumbCategory"></span></div>
   <div class="fp-section-title"><div><span class="fp-kicker" id="fpCategoryNumber"></span><h2 id="fpCategoryTitle"></h2><p id="fpCategoryDescription"></p></div><span class="fp-level-mark">LEVEL 02 / INDEX</span></div>
-  <div id="fpSubcategories" class="fp-subcategories"></div>
+  <div id="fpFrequency" class="fp-frequency"></div><div id="fpSubcategories" class="fp-subcategories"></div>
  </div>
  <div id="fpLevel3" class="fp-level" hidden>
   <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackCategory" onclick="fpBackToCategory()"></button><span>／</span><span id="fpCrumbSubcategory"></span></div>
   <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 03 / DETAIL</span></div>
-  <div class="fp-case-layout"><div class="fp-case-visual"><div class="fp-line-placeholder"><span>ARCHITECTURAL DETAIL / IMAGE PLACEHOLDER</span><svg viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke="#aaa" stroke-width="1.2"><path d="M55 220V35H545V220Z M95 220V80H245V220 M280 220V80H505V220 M95 80H245 M280 80H505 M55 55H545 M55 220H545"/></g></svg><p>建築照片、局部細節與立面線稿將在案例資料建立後呈現。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p>地區與材質資訊待實際案例資料補入。</p></div></div></div>
+  <div class="fp-case-layout"><div class="fp-case-visual"><div class="fp-line-placeholder"><span>ARCHITECTURAL DETAIL / IMAGE PLACEHOLDER</span><svg viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke="#aaa" stroke-width="1.2"><path d="M55 220V35H545V220Z M95 220V80H245V220 M280 220V80H505V220 M95 80H245 M280 80H505 M55 55H545 M55 220H545"/></g></svg><p>建築照片、局部細節與立面線稿將在案例資料建立後呈現。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p id="fpCaseLocationMaterial">地區與材質資訊待實際案例資料補入。</p></div><div class="fp-building-links"><span>RELATED BUILDINGS / DEMO</span><div id="fpBuildingLinks"></div><p class="demo-note">以下建築與統計皆為互動示範資料，並非實地調查結果。</p></div></div></div>
  </div>
 </section>
 
@@ -778,6 +778,18 @@ function fpShowLevel(n){
  document.getElementById("fpLevel3").hidden = n !== 3;
  document.querySelector("#shape .fp-index").textContent = n === 1 ? "01 — 04" : "0"+n+" / 03";
 }
+const fpDemoBuildings={
+ geometry:[["台北街屋連續窗洞","台北","窗洞比例／連續開口",364,104],["台南街屋立面","台南","立面分割／騎樓開口",215,522]],
+ texture:[["台北洗石子街屋","台北","洗石子顆粒表面",364,104],["台南磨石子立面","台南","磨石子與塗料表面",215,522]],
+ pattern:[["台中磁磚立面","台中","規則磁磚拼接",296,337],["台南花磚街屋","台南","局部花磚排列",215,522]],
+ ornament:[["台北裝飾窗框","台北","水泥裝飾構件",364,104],["台南花磚立面","台南","花磚與立面裝飾",215,522]]
+};
+const fpDemoFrequency={
+ geometry:[["台北",18],["新北",14],["台中",12],["台南",21],["高雄",9]],
+ texture:[["台北",12],["新北",10],["台中",15],["台南",19],["高雄",11]],
+ pattern:[["台北",8],["新北",7],["台中",16],["台南",14],["高雄",9]],
+ ornament:[["台北",11],["新北",6],["台中",8],["台南",17],["高雄",10]]
+};
 function fpOpenCategory(key){
  fpCategory = key;
  const d = fpData[key];
@@ -785,6 +797,8 @@ function fpOpenCategory(key){
  document.getElementById("fpCategoryTitle").textContent = d.title;
  document.getElementById("fpCategoryDescription").textContent = d.description;
  document.getElementById("fpCrumbCategory").textContent = d.title;
+ const freq=fpDemoFrequency[key],max=Math.max(...freq.map(x=>x[1]));
+ document.getElementById("fpFrequency").innerHTML='<div class="smallcaps">REGIONAL OCCURRENCE / DEMO</div><h3>各地區出現頻率</h3><div class="fp-frequency-grid">'+freq.map(x=>'<div class="fp-frequency-item">'+x[0]+'<div class="fp-frequency-track"><div class="fp-frequency-fill" style="width:'+(x[1]/max*100)+'%"></div></div><span class="fp-frequency-count">'+x[1]+' <small>筆示範紀錄</small></span></div>').join('')+'</div><p class="demo-note">目前為假資料，用來示範地區比較與頻率視覺化；正式統計需以有來源的建築調查筆數計算。</p>';
  document.getElementById("fpSubcategories").innerHTML = d.items.map((item,i) =>
   '<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><span class="fp-sub-index">0'+(i+1)+'</span><span><b>'+item[0]+'</b><small>'+item[1]+'</small></span><span>↗</span></button>'
  ).join("");
@@ -798,8 +812,28 @@ function fpOpenSubcategory(i){
  document.getElementById("fpCaseDescription").textContent = item[1];
  document.getElementById("fpCaseObservation").textContent = item[1];
  document.getElementById("fpCaseTags").innerHTML = fpAttributes.map(t => '<span class="fp-tag">'+t+'</span>').join("");
+ document.getElementById("fpCaseLocationMaterial").textContent='示範案例分布於台北、台中與台南；材質與地區關聯尚待實際採集驗證。';
+ const buildings=fpDemoBuildings[fpCategory]||[];
+ document.getElementById("fpBuildingLinks").innerHTML=buildings.map((b,j)=>'<button class="fp-building-link" onclick="openShapeBuildingOnMap('+j+')"><span><b>'+b[0]+'</b><small>'+b[1]+' · '+b[2]+'</small></span><span>地圖定位 ↗</span></button>').join('');
  fpShowLevel(3);
 }
+function openShapeBuildingOnMap(index){
+ const b=(fpDemoBuildings[fpCategory]||[])[index];if(!b)return;
+ openView('region');setRegionMode('form');
+ document.querySelectorAll('.county').forEach(c=>c.classList.remove('selected','hovered'));
+ const county=document.querySelector('.county[data-county="'+b[1]+'"]');
+ mapSelected=county||null;mapHover=null;if(county)county.classList.add('selected');
+ const ratio=mapStage.clientWidth/Math.max(1,mapStage.clientHeight),vw=Math.max(105,ratio*145),vh=vw/ratio;
+ mapSetView({x:b[3]-vw/2,y:b[4]-vh/2,w:vw,h:vh});
+ const marker=document.getElementById('buildingDemoMarker');marker.setAttribute('transform','translate('+b[3]+' '+b[4]+')');marker.classList.add('active');
+ document.getElementById('countyTitle').textContent=b[0]+'｜示範建築';
+ document.getElementById('countyText').textContent='位置：'+b[1]+'（示意座標，非實際門牌）。此標記示範由形態細項直接定位到建築物。';
+ document.getElementById('countyPalette').innerHTML='<div class="smallcaps">FORM &amp; PATTERN / DEMO</div><p class="meta" style="margin-top:8px">'+b[2]+'</p><p class="demo-note">示範資料｜建築名稱、特徵對應與座標皆為虛構。</p>';
+ mapLeader.innerHTML='';
+ fpReturnToShapeDetail();
+}
+function fpReturnToShapeDetail(){openView('shape');fpShowLevel(3);}
+function fpBackToCategory(){fpOpenCategory(fpCategory);}
 function fpBackToCategory(){fpOpenCategory(fpCategory);}
 // FORM & PATTERN 已整合至地區頁的形態視圖。
 </script>
