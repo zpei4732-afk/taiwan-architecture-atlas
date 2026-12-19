@@ -63,25 +63,39 @@ h1{font:clamp(36px,6vw,76px)/.98 var(--serif);font-weight:400;letter-spacing:-.0
 #selection{font-size:13px;line-height:1.8}
 .notice{font-size:10px;color:#8b6d5e;line-height:1.7;margin-top:18px}
 @media(max-width:760px){main{padding:25px 18px 50px}.intro{display:block}.intro p{margin-top:18px}.entry-grid{grid-template-columns:1fr}.entry{min-height:170px}.entry h2{margin-top:22px}.layout,.mapgrid{grid-template-columns:1fr}.canvasbox{height:55vh;min-height:360px}.palette-list,.shapelist{grid-template-columns:repeat(2,1fr)}.detail{grid-template-columns:1fr}.top{padding:0 18px}}
+/* Minimal navigation and reveal-on-selection layout */
+.top{height:64px;position:sticky;top:0;z-index:20;background:rgba(239,238,233,.94);backdrop-filter:blur(12px)}
+.primary-nav{display:flex;align-items:center;gap:34px;height:100%}
+.primary-nav button{height:100%;padding:0 2px;border:0;border-bottom:1px solid transparent;background:none;font-size:13px;color:#77786f;transition:.2s}
+.primary-nav button:hover,.primary-nav button.active{color:var(--ink);border-bottom-color:var(--ink)}
+main{padding-top:0}
+#home{min-height:calc(100vh - 64px);display:none;align-items:center;justify-content:center}
+#home.active{display:flex}
+.landing-mark{display:flex;flex-direction:column;gap:2px;font:clamp(28px,5vw,58px)/.95 var(--serif);letter-spacing:-.045em;color:#b5b1a7;opacity:.48}
+.landing-mark span:nth-child(2){padding-left:1.4em}.landing-mark span:nth-child(3){padding-left:2.8em}
+#color{padding-top:12px}
+#color .color-tools{height:35px;display:flex;justify-content:flex-end;align-items:center}
+.quiet-link{border:0;background:none;color:#77786f;font-size:11px;padding:8px 0}.quiet-link:hover{color:var(--ink)}
+#color .layout{display:block;position:relative}
+#color .canvasbox{height:calc(100vh - 125px);min-height:430px;border:0;background:#e7e5de}
+#color .side{display:none;position:absolute;z-index:5;right:18px;top:18px;width:min(310px,calc(100% - 36px));min-height:0;max-height:calc(100% - 36px);overflow:auto;box-shadow:0 12px 40px rgba(30,30,25,.12)}
+#color .side.visible{display:block}
+.panel-close{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;color:var(--muted)}
+.related-palette{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:11px}
+.related-palette:hover{color:var(--red)}.mini-swatches{display:flex;width:64px;height:22px;flex:none}.mini-swatches i{flex:1}.related-palette small{color:var(--muted)}
+#color .canvasnote{font-size:9px}
+#palettes,#paletteDetail,#region,#shape{padding-top:18px}
+@media(max-width:760px){.top{height:58px}.brand{font-size:9px;letter-spacing:.08em}.issue{display:none}.primary-nav{gap:22px}.primary-nav button{font-size:12px}#color .canvasbox{height:calc(100vh - 112px);min-height:400px}#color .side{right:10px;top:10px;width:min(290px,calc(100% - 20px))}#home{min-height:calc(100vh - 58px)}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">FIELD ATLAS / TAIWAN ARCHITECTURE</div><div class="issue">VISUAL RESEARCH　—　03</div></header>
+<header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">形狀</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
-<section id="home" class="view active">
- <div class="intro"><div><div class="kicker">An atlas of everyday facades</div><h1>台灣建築<br>視覺圖譜<span style="color:var(--red)">.</span></h1></div><p>從三種入口閱讀建築：色彩之間的關係、色彩在地理上的分布，以及立面形狀的語彙。先探索，再進入細節。</p></div>
- <div class="entry-grid">
-  <button class="entry" onclick="openView('color')"><span class="num">01 / CHROMATIC NETWORK</span><svg class="entry-art" viewBox="0 0 100 65"><g fill="none" stroke="#aaa"><path d="M15 32L47 12 78 28 56 53 15 32M47 12L56 53"/></g><circle cx="15" cy="32" r="10" fill="#b5a48d"/><circle cx="47" cy="12" r="8" fill="#748b7c"/><circle cx="78" cy="28" r="11" fill="#a95e4b"/><circle cx="56" cy="53" r="7" fill="#586f80"/></svg><h2>色彩關聯</h2><p>漂浮色彩節點、顏色關係與三色組合。從一顆顏色開始探索。</p><span class="arrow">↗</span></button>
-  <button class="entry" onclick="openView('region')"><span class="num">02 / GEOGRAPHICAL INDEX</span><svg class="entry-art" viewBox="0 0 100 65"><path d="M55 2C70 12 65 24 57 34S48 55 35 63 22 54 29 42 39 20 42 8Z" fill="#c7bda9" stroke="#777"/><circle cx="51" cy="18" r="4" fill="#a95e4b"/><circle cx="39" cy="42" r="4" fill="#748b7c"/></svg><h2>地區分布</h2><p>以台灣縣市為入口，觀察不同尺度下具有代表性的色彩組合。</p><span class="arrow">↗</span></button>
-  <button class="entry" onclick="openView('shape')"><span class="num">03 / SHAPE LANGUAGE</span><svg class="entry-art" viewBox="0 0 100 65"><rect x="8" y="8" width="84" height="49" fill="#d9d4c8" stroke="#888"/><rect x="18" y="17" width="18" height="31" fill="#738b82"/><rect x="42" y="17" width="18" height="31" fill="#738b82"/><rect x="66" y="17" width="18" height="31" fill="#738b82"/></svg><h2>形狀語彙</h2><p>由開窗位置、數量、比例與立面構成方式進入建築分類。</p><span class="arrow">↗</span></button>
- </div>
- <div class="notice">本版本為互動原型。建築、色彩關係與地區分布均為示範資料，不代表已完成的全台調查或統計結論。</div>
-</section>
+<section id="home" class="view active"><div class="landing-mark"><span>TAIWAN</span><span>ARCHITECTURE</span><span>ATLAS.</span></div></section>
 
 <section id="color" class="view">
- <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">色彩關聯</button><button onclick="openView('palettes')">全部色票</button></div>
- <div class="viewhead"><div><div class="kicker">01 / CHROMATIC NETWORK</div><h2>顏色不是孤立的。</h2></div><p>點選任一色球，查看與它相連的色彩；再點選三色組合分支，進入色票、比例與材質細節。</p></div>
- <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">DRAG TO ROTATE　·　SCROLL TO ZOOM　·　CLICK A NODE</div></div><aside class="side"><div class="smallcaps">CURRENT EXPLORATION</div><h3 id="nodeTitle">選擇一顆顏色</h3><div id="selection">色球代表建築樣本中可辨識的主色。點選後，相關顏色會被連線展開；色彩組合則以獨立分支呈現。</div><div class="legend"><i class="dot" style="background:#a95e4b"></i> 顏色節點　<i class="dot" style="background:#d65c3b"></i> 已選取</div><button class="pill" style="margin-top:20px" onclick="openView('palettes')">瀏覽全部色票 →</button><div class="notice">此網絡的節點與連線為互動示意；正式版應由實際採集照片、色彩共現頻率與材質條件計算。</div></aside></div>
+ <div class="color-tools"><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
+ <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">DRAG TO ROTATE　·　SCROLL TO ZOOM</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COLOR</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">顏色關係與色票目前為示範資料。</div></aside></div>
 </section>
 
 <section id="palettes" class="view">
@@ -131,7 +145,7 @@ const palettes=[
 const names=['砂岩米','磁磚綠','磚紅','水泥灰','奶油黃','深海藍','純白','墨黑'];
 const hexes=['#B8A48B','#718778','#A95E4B','#888983','#D6C18E','#526B7C','#E9E6DC','#353638'];
 let scene,camera,renderer,raycaster,mouse,balls=[],selected=-1,anim;
-function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='color')setTimeout(initNetwork,50)}
+function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection()}
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
@@ -150,11 +164,12 @@ function initNetwork(){
  [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[1,7],[4,7]].forEach(([a,b])=>{let g=new THREE.BufferGeometry().setFromPoints([balls[a].position,balls[b].position]);let l=new THREE.Line(g,lineMat);l.userData.edge=[a,b];scene.add(l)});
  let rayTargets=balls;
  canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);let hits=raycaster.intersectObjects(rayTargets);if(hits.length)selectNode(hits[0].object.userData.index)});
- function selectNode(i){selected=i;balls.forEach((b,j)=>{b.scale.setScalar(j===i?1.55:.82);b.material.emissive.set(j===i?'#49372f':'#000000');b.material.emissiveIntensity=j===i?.35:0});const related=[[1,6,7],[0,2,7],[1,3,4],[2,4,7],[2,3,5],[4,6,7],[0,5,7],[0,1,4]][i];document.getElementById('nodeTitle').textContent=names[i]+' '+hexes[i];document.getElementById('selection').innerHTML=`已選取 <b>${names[i]}</b>。關聯色彩：${related.map(j=>names[j]).join('、')}。<br><br><b>相關三色組合</b><br>${palettes.filter(p=>p.colors.includes(hexes[i])).map((p)=>`<button class="pill" style="margin:4px 3px 0 0" onclick="showPalette(${palettes.indexOf(p)})">${p.name} ↗</button>`).join('')||'目前沒有對應的示範色票'}`;}
+ function selectNode(i){selected=i;balls.forEach((b,j)=>{b.scale.setScalar(j===i?1.62:.76);b.material.emissive.set(j===i?'#49372f':'#000000');b.material.emissiveIntensity=j===i?.35:0});const related=[[1,6,7],[0,2,7],[1,3,4],[2,4,7],[2,3,5],[4,6,7],[0,5,7],[0,1,4]][i];const panel=document.getElementById('selectionPanel');panel.classList.add('visible');document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];document.getElementById('selection').innerHTML=`<p>關聯色彩：${related.map(j=>names[j]).join('、')}</p><div class="smallcaps" style="margin:18px 0 8px">RELATED PALETTES</div>${palettes.filter(p=>p.colors.includes(hexes[i])).map(p=>`<button class="related-palette" onclick="showPalette(${palettes.indexOf(p)})"><span class="mini-swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>${p.name} <small>↗</small></span></button>`).join('')||'目前沒有對應的示範色票'}`;}
  let dragging=false,lastX=0,lastY=0;canvas.addEventListener('pointermove',e=>{if(dragging){scene.rotation.y+=(e.clientX-lastX)*.005;scene.rotation.x+=(e.clientY-lastY)*.003;lastX=e.clientX;lastY=e.clientY}});canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});window.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
  function tick(t){anim=requestAnimationFrame(tick);balls.forEach((b,i)=>{let [x,y,z]=b.userData.base;b.position.y=y+Math.sin(t*.0007+i*1.7)*.22;b.position.x=x+Math.cos(t*.00045+i)*.12});scene.children.forEach(o=>{if(o.isLine&&o.userData.edge){let [a,b]=o.userData.edge;o.geometry.setFromPoints([balls[a].position,balls[b].position])}});renderer.render(scene,camera)}tick(0);
  window.addEventListener('resize',()=>{if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});
 }
+function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');selected=-1}
 buildPaletteList();
 document.querySelectorAll('.county').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('.county').forEach(c=>c.style.opacity='.42');el.style.opacity='1';let name=el.dataset.county;document.getElementById('countyTitle').textContent=name;let idx=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(name))%palettes.length;let p=palettes[idx];document.getElementById('countyText').textContent='此縣市的代表色票為示範指派，尚未經採集與統計驗證。正式版將依建築樣本數、色彩出現率與相對其他地區的差異度計算。';document.getElementById('countyPalette').innerHTML=`<button class="palette-card" style="width:100%;margin-top:12px;text-align:left" onclick="showPalette(${idx})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>查看色票細節 ↗</small></button>`}));
 const forms=[['全開','一個開口佔據主要立面寬度'],['左開','開口偏向立面左側'],['右開','開口偏向立面右側'],['置中','開口位於立面中央'],['雙開','兩個並列窗洞'],['三開','三個連續窗洞']];
