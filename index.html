@@ -373,8 +373,8 @@ button:focus-visible{outline-color:#555555}
 #geometry .fp-subcategories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #geometry .fp-subcategory{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:10px;padding:14px;border:1px solid var(--line);background:#fff;min-height:190px}
 #geometry .fp-subcategory:hover{border-color:#555}
-#geometry .fp-subcategory .geo-thumb{height:112px;background:#f7f7f5;display:flex;align-items:center;justify-content:center}
-#geometry .fp-subcategory .geo-thumb svg{width:100%;height:100%}
+#geometry .fp-subcategory .geo-thumb,#shape .fp-subcategory .geo-thumb{height:112px;background:#f7f7f5;display:flex;align-items:center;justify-content:center}
+#geometry .fp-subcategory .geo-thumb svg,#shape .fp-subcategory .geo-thumb svg{width:100%;height:100%}
 #geometry .fp-subcategory .geo-caption{display:flex;justify-content:space-between;gap:10px}
 #geometry .fp-case-visual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #geometry .geo-version{border:1px solid var(--line);padding:10px;background:#fff}
@@ -458,7 +458,7 @@ button:focus-visible{outline-color:#555555}
   
  </div>
  <div id="fpLevel2" class="fp-level" hidden>
-  <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><span id="fpCrumbCategory"></span></div>
+  <div class="fp-breadcrumb"><button onclick="fpBackToIndex()">FORM &amp; PATTERN</button><span>／</span><span id="fpCrumbCategory"></span></div>
   <div class="fp-section-title"><div><span class="fp-kicker" id="fpCategoryNumber"></span><h2 id="fpCategoryTitle"></h2><p id="fpCategoryDescription"></p></div><span class="fp-level-mark">LEVEL 02 / INDEX</span></div>
   <div id="fpFrequency" class="fp-frequency"></div><div id="fpSubcategories" class="fp-subcategories"></div>
  </div>
@@ -772,8 +772,8 @@ function fpCategoryThumb(key,i){
  return '<svg viewBox="0 0 180 90"><g fill="none" stroke="#777" stroke-width="2"><path d="M90 8l18 20 28-3-8 27 18 20-28 5-28 12-28-12-28-5 18-20-8-27 28 3z"/><circle cx="90" cy="49" r="17"/><path d="M90 32v34M73 49h34"/></g></svg>';
 }
 function mountGeometryLevels(){const host=document.getElementById(fpCategory==="geometry"?"geometryLevels":"shape");["fpLevel2","fpLevel3"].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==host)host.appendChild(el);});}
-mountGeometryLevels();
 let fpCategory = "geometry";
+mountGeometryLevels();
 let regionMode='color';
 function setRegionMode(mode){
  regionMode=mode;document.getElementById('mapDataMarkers')?.classList.toggle('mode-shape',mode==='shape');
@@ -797,6 +797,7 @@ function fpRenderTags(){
  document.getElementById("fpTags").innerHTML = fpAttributes.map(t => '<button class="fp-tag" onclick="fpToggleTag(this)">'+t+'</button>').join("");
 }
 function fpToggleTag(el){el.classList.toggle("active");}
+function fpBackToIndex(){fpShowLevel(fpCategory==="geometry"?2:1);}
 function fpShowLevel(n){
  document.getElementById("fpLevel1").hidden = n !== 1;
  document.getElementById("fpLevel2").hidden = n !== 2;
