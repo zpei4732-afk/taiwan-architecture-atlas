@@ -240,12 +240,60 @@ button:focus-visible{outline-color:#555555}
  #mapLeader{display:none}
 }
 
+
+/* Landing page: three clear routes into the atlas */
+#home{min-height:calc(100vh - 64px);display:none;align-items:flex-start;justify-content:center;padding:clamp(42px,8vh,88px) clamp(22px,6vw,88px) 64px}
+#home.active{display:flex}
+.landing-intro{width:min(1120px,100%)}
+.landing-eyebrow,.landing-path-label{display:flex;justify-content:space-between;gap:20px;font-size:10px;letter-spacing:.16em;color:#85847f}
+.landing-main{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(28px,7vw,100px);padding:clamp(42px,8vh,86px) 0 clamp(48px,9vh,96px)}
+.landing-mark{display:flex;flex-direction:column;gap:2px;font:clamp(32px,5.4vw,66px)/.95 var(--serif);letter-spacing:-.045em;color:#aaa69d;opacity:.72}
+.landing-mark span:nth-child(2){padding-left:1.4em}.landing-mark span:nth-child(3){padding-left:2.8em}
+.landing-copy{max-width:440px}
+.landing-copy h1{font-size:clamp(27px,3.4vw,43px);font-weight:400;line-height:1.45;letter-spacing:.02em;margin:0 0 18px;color:#292a28}
+.landing-copy p{font-size:14px;line-height:2;color:#77766f;margin:0;max-width:390px}
+.landing-path-label{border-bottom:1px solid #d9d8d2;padding:0 0 13px}
+.landing-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.landing-path{appearance:none;text-align:left;background:transparent;border:0;border-right:1px solid #e3e1dc;padding:22px 24px 20px 0;margin-right:24px;display:grid;grid-template-columns:28px 1fr 18px;gap:12px;align-items:start;color:#292a28;cursor:pointer;min-height:160px}
+.landing-path:last-child{border-right:0;margin-right:0}
+.landing-path-no{font-size:10px;letter-spacing:.12em;color:#99968e;padding-top:7px}
+.landing-path-content{display:flex;flex-direction:column;align-items:flex-start}
+.landing-path-content b{font-size:23px;font-weight:400;letter-spacing:.04em}
+.landing-path-content small{font-size:10px;letter-spacing:.16em;color:#99968e;margin-top:5px}
+.landing-path-content em{font-style:normal;font-size:12px;line-height:1.9;color:#77766f;margin-top:17px;max-width:230px}
+.landing-path-arrow{font-size:17px;color:#77766f;transition:transform .2s,color .2s}
+.landing-path:hover .landing-path-arrow{transform:translate(3px,-3px);color:#222}
+.landing-path:hover .landing-path-content b{ text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+@media(max-width:760px){
+ #home{padding:38px 22px 48px;min-height:calc(100vh - 58px)}
+ .landing-main{grid-template-columns:1fr;gap:34px;padding:48px 0 50px}
+ .landing-mark{font-size:clamp(34px,10vw,54px)}
+ .landing-copy h1{font-size:29px}
+ .landing-paths{grid-template-columns:1fr}
+ .landing-path{min-height:0;border-right:0;border-bottom:1px solid #e3e1dc;margin:0;padding:20px 0;grid-template-columns:28px 1fr 18px}
+ .landing-path:last-child{border-bottom:0}
+ .landing-path-content em{margin-top:10px;max-width:none}
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">FORM &amp; PATTERN</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
-<section id="home" class="view active"><div class="landing-mark"><span>TAIWAN</span><span>ARCHITECTURE</span><span>ATLAS.</span></div></section>
+<section id="home" class="view active">
+ <div class="landing-intro">
+  <div class="landing-eyebrow">AN ATLAS OF TAIWAN'S BUILT ENVIRONMENT</div>
+  <div class="landing-main">
+   <div class="landing-mark"><span>TAIWAN</span><span>ARCHITECTURE</span><span>ATLAS.</span></div>
+   <div class="landing-copy"><h1>從不同角度，<br>重新閱讀台灣建築。</h1><p>從地方分布、建築色彩到形態與圖樣，選擇一條觀察路徑，發現台灣日常環境中的建築語彙。</p></div>
+  </div>
+  <div class="landing-path-label"><span>CHOOSE A WAY TO EXPLORE</span><span>三種探索入口</span></div>
+  <div class="landing-paths">
+   <button class="landing-path" onclick="openView('color')"><span class="landing-path-no">01</span><span class="landing-path-content"><b>色彩</b><small>COLOR</small><em>從顏色與材質出發，觀察建築表面的色彩組合。</em></span><span class="landing-path-arrow">↗</span></button>
+   <button class="landing-path" onclick="openView('region')"><span class="landing-path-no">02</span><span class="landing-path-content"><b>地區</b><small>REGION</small><em>從台灣地圖出發，探索不同地方的建築特色。</em></span><span class="landing-path-arrow">↗</span></button>
+   <button class="landing-path" onclick="openView('shape')"><span class="landing-path-no">03</span><span class="landing-path-content"><b>形態與圖樣</b><small>FORM &amp; PATTERN</small><em>從幾何、紋理、排列與裝飾，閱讀建築的形式語彙。</em></span><span class="landing-path-arrow">↗</span></button>
+  </div>
+ </div>
+</section>
 
 <section id="color" class="view">
  <div class="color-tools"><button class="quiet-link" onclick="openView('home')">← 返回入口</button><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
