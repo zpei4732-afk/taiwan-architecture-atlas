@@ -383,6 +383,23 @@ button:focus-visible{outline-color:#555555}
 #geometry .geo-material-swatch{height:155px;background:repeating-linear-gradient(90deg,#c9c5bc 0 17px,#e5e1d8 17px 19px),repeating-linear-gradient(0deg,transparent 0 17px,#aaa69d 17px 19px);border:1px solid #c9c5bc}
 @media(max-width:760px){#geometry .fp-subcategories{grid-template-columns:repeat(2,minmax(0,1fr))}#geometry .fp-case-visual{grid-template-columns:1fr}}
 
+
+/* Related palette chips inside Form & Pattern */
+.fp-category-group{display:flex;flex-direction:column;gap:0}
+.fp-category-group .fp-category{width:100%}
+.fp-related-palettes{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 0 13px 42px}
+.fp-related-palettes .palette-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;padding:5px 8px;cursor:pointer;color:inherit;font:inherit;font-size:11px}
+.fp-related-palettes .palette-chip:hover{border-color:#777}
+.fp-related-palettes .chip-swatches{display:flex;width:54px;height:13px;overflow:hidden}
+.fp-related-palettes .chip-swatches i{display:block;flex:1}
+.fp-subcategory-wrap{display:flex;flex-direction:column;min-width:0}
+.fp-subcategory-wrap .fp-subcategory{width:100%}
+.fp-subcategory-wrap .fp-related-palettes{padding:8px 4px 14px}
+.fp-case-palettes{margin:8px 0 18px}
+.fp-case-palettes .fp-related-palettes{padding:8px 0}
+#paletteDetail .palette-return-shape{border:1px solid var(--line);background:#fff;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}
+#paletteDetail .palette-return-shape[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -416,7 +433,7 @@ button:focus-visible{outline-color:#555555}
 </section>
 
 <section id="paletteDetail" class="view">
- <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="back" onclick="openView('palettes')">← 返回全部色票</button><button class="back" onclick="openView('color')">← 色彩探索</button><span class="smallcaps">PALETTE DETAIL</span></div>
+ <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="back" onclick="openView('palettes')">← 返回全部色票</button><button class="back" onclick="openView('color')">← 色彩探索</button><button id="paletteReturnShape" class="palette-return-shape" onclick="returnFromShapePalette()" hidden>← 返回形態與圖樣</button><span class="smallcaps">PALETTE DETAIL</span></div>
  <div class="viewhead"><div><div class="kicker" id="detailNo">PALETTE / 001</div><h2 id="detailTitle">色票名稱</h2></div><p id="detailDesc">組合描述</p></div>
  <div class="detail">
   <div class="detailbox"><h3>色彩比例</h3><div class="meta">示範比例：主色、輔色與點綴色在立面上的視覺占比。</div><div class="proportion" id="proportion"></div><div id="ratioLabels" class="meta"></div></div>
@@ -451,9 +468,9 @@ button:focus-visible{outline-color:#555555}
   <div class="fp-intro"><p>從表面材質、排列方式與裝飾構件，辨識地方建築的視覺語彙。</p><span class="fp-level-mark">LEVEL 01 / CATEGORIES</span></div>
   
   <div class="fp-categories">
-   <button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">01</span><span><b>TEXTURE</b><small>材質、表面肌理與反光</small></span><span class="fp-arrow">↗</span></button>
-   <button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">02</span><span><b>PATTERN</b><small>單元排列、拼接與重複節奏</small></span><span class="fp-arrow">↗</span></button>
-   <button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">03</span><span><b>ORNAMENT</b><small>裝飾構件、浮雕、花磚與圖騰</small></span><span class="fp-arrow">↗</span></button>
+   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">01</span><span><b>TEXTURE</b><small>材質、表面肌理與反光</small></span><span class="fp-arrow">↗</span></button><div class="fp-related-palettes" id="fpCategoryPalettesTexture"></div></div>
+   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">02</span><span><b>PATTERN</b><small>單元排列、拼接與重複節奏</small></span><span class="fp-arrow">↗</span></button><div class="fp-related-palettes" id="fpCategoryPalettesPattern"></div></div>
+   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">03</span><span><b>ORNAMENT</b><small>裝飾構件、浮雕、花磚與圖騰</small></span><span class="fp-arrow">↗</span></button><div class="fp-related-palettes" id="fpCategoryPalettesOrnament"></div></div>
   </div>
   
  </div>
@@ -465,7 +482,7 @@ button:focus-visible{outline-color:#555555}
  <div id="fpLevel3" class="fp-level" hidden>
   <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackCategory" onclick="fpBackToCategory()"></button><span>／</span><span id="fpCrumbSubcategory"></span></div>
   <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 03 / DETAIL</span></div>
-  <div class="fp-case-layout"><div class="fp-case-visual" id="fpCaseVisual"><div class="geo-version"><span class="smallcaps">01 / LINE DRAWING</span><svg viewBox="0 0 600 320" aria-label="建築立面線稿"><g fill="none" stroke="#333" stroke-width="3"><path d="M70 270V72L300 28 530 72V270Z M70 92H530 M300 28V270 M110 120h125v150H110z M365 120h125v150H365z M110 120h125 M365 120h125 M70 270h460"/><path d="M130 140v110m85-110v110M385 140v110m85-110v110"/></g></svg></div><div class="geo-version"><span class="smallcaps">02 / MATERIAL STUDY</span><div class="geo-material-swatch"></div><p class="meta">材質版本示意：以表面肌理與接縫呈現同一立面構成。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p id="fpCaseLocationMaterial">地區與材質資訊待實際案例資料補入。</p></div><div class="fp-building-links"><span>RELATED BUILDINGS / DEMO</span><div id="fpBuildingLinks"></div><p class="demo-note">以下建築與統計皆為互動示範資料，並非實地調查結果。</p></div></div></div>
+  <div class="fp-case-layout"><div class="fp-case-visual" id="fpCaseVisual"><div class="geo-version"><span class="smallcaps">01 / LINE DRAWING</span><svg viewBox="0 0 600 320" aria-label="建築立面線稿"><g fill="none" stroke="#333" stroke-width="3"><path d="M70 270V72L300 28 530 72V270Z M70 92H530 M300 28V270 M110 120h125v150H110z M365 120h125v150H365z M110 120h125 M365 120h125 M70 270h460"/><path d="M130 140v110m85-110v110M385 140v110m85-110v110"/></g></svg></div><div class="geo-version"><span class="smallcaps">02 / MATERIAL STUDY</span><div class="geo-material-swatch"></div><p class="meta">材質版本示意：以表面肌理與接縫呈現同一立面構成。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p id="fpCaseLocationMaterial">地區與材質資訊待實際案例資料補入。</p></div><div class="fp-case-palettes"><span>RELATED PALETTES / 色彩關聯</span><div id="fpCasePalettes" class="fp-related-palettes"></div><p class="meta">色票關聯為視覺分類示意；點選色票可查看完整色彩比例、材質與建築案例。</p></div><div class="fp-building-links"><span>RELATED BUILDINGS / DEMO</span><div id="fpBuildingLinks"></div><p class="demo-note">以下建築與統計皆為互動示範資料，並非實地調查結果。</p></div></div></div>
  </div>
 </section>
 <section id="geometry" class="view"><div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">GEOMETRY</button></div><div class="fp-heading"><div><div class="fp-kicker">04 / GEOMETRY INDEX</div><h1>Geometry</h1><div class="fp-subtitle">OPENINGS / PROPORTION / FACADE / MASSING</div></div><div class="fp-index">01 — 05</div></div><div id="geometryLevels"></div></section>
@@ -825,8 +842,34 @@ const fpDemoFrequency={
  pattern:[["台北",8],["新北",7],["台中",16],["台南",14],["高雄",9]],
  ornament:[["台北",11],["新北",6],["台中",8],["台南",17],["高雄",10]]
 };
+const fpPaletteRelations={
+ texture:{category:[0,1,3],items:[[1],[0],[1,5],[3],[0,2]]},
+ pattern:{category:[0,3,4],items:[[0,4],[3,4],[2],[0,2],[5]]},
+ ornament:{category:[2,3],items:[[2,5],[2],[0,3],[1,2],[2,3]]}
+};
+let fpPaletteReturnContext=null;
+function fpPaletteChips(key,itemIndex=null){
+ const rel=fpPaletteRelations[key];if(!rel)return "";
+ const ids=itemIndex===null?rel.category:(rel.items[itemIndex]||[]);
+ return ids.map(i=>{const p=palettes[i];return '<button class="palette-chip" onclick="showShapePalette('+i+')" aria-label="開啟色票 '+p.id+'"><span class="chip-swatches">'+p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+p.id+'</span></button>';}).join("");
+}
+function renderShapeCategoryPalettes(){
+ ["texture","pattern","ornament"].forEach(key=>{const el=document.getElementById("fpCategoryPalettes"+key[0].toUpperCase()+key.slice(1));if(el)el.innerHTML=fpPaletteChips(key);});
+}
+function showShapePalette(i){
+ fpPaletteReturnContext={category:fpCategory,level:document.getElementById("fpLevel3").hidden?2:3,item:window.fpCurrentSubcategoryIndex};
+ showPalette(i);
+ document.getElementById("paletteReturnShape").hidden=false;
+}
+function returnFromShapePalette(){
+ const c=fpPaletteReturnContext;document.getElementById("paletteReturnShape").hidden=true;
+ if(!c){openView("shape");return;}
+ openView("shape");fpOpenCategory(c.category);
+ if(c.level===3&&Number.isInteger(c.item))fpOpenSubcategory(c.item);
+}
 function fpOpenCategory(key){
  fpCategory = key;
+ renderShapeCategoryPalettes();
  mountGeometryLevels();
  const d = fpData[key];
  document.getElementById("fpCategoryNumber").textContent = d.number;
@@ -835,14 +878,16 @@ function fpOpenCategory(key){
  document.getElementById("fpCrumbCategory").textContent = d.title;
  const freq=key==="geometry"?fpDemoFrequency.geometry:[],max=freq.length?Math.max(...freq.map(x=>x[1])):1;
  document.getElementById("fpFrequency").innerHTML=key==="geometry"?'<div class="smallcaps">REGIONAL OCCURRENCE / DEMO</div><h3>各地區出現頻率</h3><div class="fp-frequency-grid">'+freq.map(x=>'<div class="fp-frequency-item">'+x[0]+'<div class="fp-frequency-track"><div class="fp-frequency-fill" style="width:'+(x[1]/max*100)+'%"></div></div><span class="fp-frequency-count">'+x[1]+' <small>筆示範紀錄</small></span></div>').join('')+'</div><p class="demo-note">目前為假資料，僅示範地區比較；正式統計需以有來源的建築調查筆數計算。</p>':'';
- document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>key==="geometry"?'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryThumb(i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>':'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpCategoryThumb(key,i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>').join("");
+ document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>key==="geometry"?'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryThumb(i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>':'<div class="fp-subcategory-wrap"><button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpCategoryThumb(key,i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button><div class="fp-related-palettes">'+fpPaletteChips(key,i)+'</div></div>').join("");
  fpShowLevel(2);
 }
 function fpOpenSubcategory(i){
+ window.fpCurrentSubcategoryIndex=i;
  const d = fpData[fpCategory], item = d.items[i];
  document.getElementById("fpCrumbSubcategory").textContent = item[0];
  document.getElementById("fpBackCategory").textContent = d.title;
  document.getElementById("fpCaseTitle").textContent = item[0];
+ const paletteArea=document.getElementById("fpCasePalettes");if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpPaletteChips(fpCategory,i);
  fpRenderCaseVisual();
  document.getElementById("fpCaseDescription").textContent = item[1];
  document.getElementById("fpCaseObservation").textContent = item[1];
