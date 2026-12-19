@@ -1023,7 +1023,6 @@ if(mainlandOutline){
   mapDrawLeader(null);
  };
  mainlandHitArea.addEventListener("mouseenter",showMainlandInfo);
- mainlandHitArea.addEventListener("mouseleave",clearMainlandInfo);
  const enterMainland=()=>{
   mapSelected=mainlandHitArea;
   mapHover=null;
@@ -1036,8 +1035,19 @@ if(mainlandOutline){
 }
 document.querySelectorAll('.county').forEach(el=>{
  el.addEventListener('mouseenter',()=>{if(!mapSelected)mapPreview(el);});
- el.addEventListener('mouseleave',()=>{if(!mapSelected){el.classList.remove('hovered');mapHover=null;document.getElementById('countyTitle').textContent='選擇一個縣市';document.getElementById('countyText').textContent=regionMode==='color'?'移入縣市預覽，點擊後查看代表色彩組合。':'移入縣市預覽，點擊後查看形態與圖樣觀察項目。';document.getElementById('countyPalette').innerHTML='';mapDrawLeader(null);}});
+ // Keep the preview while the pointer travels from a region to the side panel.
+ el.addEventListener('mouseleave',()=>{if(!mapSelected)el.classList.remove('hovered');});
  el.addEventListener('click',()=>mapShowCounty(el));
+});
+// Clear hover previews only after leaving the complete map + information panel.
+mapGrid.addEventListener('mouseleave',()=>{
+ if(mapSelected)return;
+ mapHover=null;
+ document.querySelectorAll('.county').forEach(c=>c.classList.remove('hovered'));
+ document.getElementById('countyTitle').textContent='選擇一個縣市';
+ document.getElementById('countyText').textContent=regionMode==='color'?'移入縣市預覽，點擊後查看代表色彩組合。':'移入縣市預覽，點擊後查看形態與圖樣觀察項目。';
+ document.getElementById('countyPalette').innerHTML='';
+ mapDrawLeader(null);
 });
 mapSvg.addEventListener('click',e=>{if(e.target===mapSvg){resetMapView();}});
 mapSvg.addEventListener('wheel',e=>{
