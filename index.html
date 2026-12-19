@@ -1423,16 +1423,6 @@ function fpOpenGeometryVariant(i){
  window.fpCurrentGeometryVariant=variants[i];
  fpOpenCase(i);
 }
-function fpOpenGeometryType(i){
- geometryTypeIndex=i;
- const group=geometryHierarchy[geometryGroupIndex].groups[i];
- const variants=geometryVariantSets[group.name]||group.types.map(t=>({name:t[0],desc:t[1]}));
- document.getElementById("fpGeometryVariantsTitle").textContent=group.name;
- document.getElementById("fpGeometryVariantsDescription").textContent="選擇一種具體形式，進入建物詳細頁。";
- document.getElementById("fpGeometryVariantsGrid").innerHTML=variants.map((v,j)=>'<button class="fp-case-card" onclick="fpOpenGeometryVariant('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+v.name+'</b><small>'+v.desc+'</small></button>').join("");
- fpShowLevel(5);
- fpAttachGeometryStats("fpLevel5",variants.map(v=>({name:v.name})));
-}
 function fpOpenGeometryVariant(i){
  geometryVariantIndex=i;
  const group=geometryHierarchy[geometryGroupIndex].groups[geometryTypeIndex];
