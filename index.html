@@ -1290,6 +1290,19 @@ function fpOpenCase(i){
  document.getElementById("fpBuildingLinks").innerHTML='<button class="fp-building-link" onclick="showRelatedBuildingsOnMap()"><span><b>查看更多建物</b><small>'+buildings.length+' 筆示範關聯資料</small></span><span>地圖查看 ↗</span></button>';
  fpShowLevel(5);
 }
+function atlasShowRelatedBuildingPins(buildings){
+ const svg=document.getElementById("twmap");if(!svg)return;
+ document.getElementById("relatedBuildingPins")?.remove();
+ const ns="http://www.w3.org/2000/svg",g=document.createElementNS(ns,"g");g.setAttribute("id","relatedBuildingPins");
+ buildings.forEach((b,i)=>{
+  const pin=document.createElementNS(ns,"g");pin.setAttribute("transform","translate("+b[3]+" "+b[4]+")");
+  const circle=document.createElementNS(ns,"circle");circle.setAttribute("r","7");circle.setAttribute("fill","#222");circle.setAttribute("stroke","#fff");circle.setAttribute("stroke-width","2");
+  const label=document.createElementNS(ns,"text");label.setAttribute("x","10");label.setAttribute("y","-9");label.setAttribute("font-size","10");label.setAttribute("fill","#222");label.textContent=String(i+1);
+  const title=document.createElementNS(ns,"title");title.textContent=b[0]+"｜"+b[1];
+  pin.append(circle,label,title);g.appendChild(pin);
+ });
+ svg.appendChild(g);
+}
 function showRelatedBuildingsOnMap(){
  fpBuildingReturnContext={category:fpCategory,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
  const buildings=fpDemoBuildings[fpCategory]||[];
@@ -1298,6 +1311,7 @@ function showRelatedBuildingsOnMap(){
  document.getElementById('buildingDemoMarker')?.classList.remove('active');
  const counties=[...new Set(buildings.map(b=>b[1]))];
  counties.forEach(name=>document.querySelector('.county[data-county="'+name+'"]')?.classList.add('related-building'));
+ atlasShowRelatedBuildingPins(buildings);
  mapSelected=null;mapHover=null;mapSetView(mapHome);
  document.getElementById('countyTitle').textContent='符合此類型的建物';
  document.getElementById('countyText').textContent='地圖標示所有目前資料中符合此材質／形式的建物所在縣市。';
@@ -1312,6 +1326,7 @@ function showPaletteBuildingsOnMap(){
  const matches=fpDemoBuildings.pattern.filter((b,i)=>i===0||p.material.includes("磁磚"));
  const counties=[...new Set(matches.map(b=>b[1]))];
  counties.forEach(name=>document.querySelector('.county[data-county="'+name+'"]')?.classList.add('related-building'));
+ atlasShowRelatedBuildingPins(matches);
  mapSelected=null;mapHover=null;mapSetView(mapHome);
  document.getElementById('countyTitle').textContent='使用此色票的建物';
  document.getElementById('countyText').textContent='地圖標示目前示範資料中與此色票相關的建物所在縣市。';
