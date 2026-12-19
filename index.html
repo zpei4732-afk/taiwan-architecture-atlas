@@ -478,7 +478,7 @@ button:focus-visible{outline-color:#555555}
 }
 
 .related-building{fill:#d7d7d0!important;stroke:#222!important;stroke-width:2.2!important}
-#geometry .fp-heading{display:none!important}#geometry #fpLevel2{padding-top:0}
+#geometry #fpLevel2{padding-top:0}
 #geometry #fpLevel3,#geometry #fpLevel4{position:relative;padding-right:min(300px,28%);min-height:420px}
 #geometry #fpLevel3:after,#geometry #fpLevel4:after{content:'REGIONAL DISTRIBUTION';position:absolute;right:0;top:28px;width:230px;border-top:1px solid #ddd;padding-top:12px;font-size:10px;letter-spacing:.14em;color:#777}
 #geometry #fpLevel3:before,#geometry #fpLevel4:before{content:'各地區比例\A 台北 18%　新北 14%\A 台中 22%　台南 31%\A 高雄 15%\A\A 示範統計資料';white-space:pre;position:absolute;right:0;top:58px;width:230px;font-size:12px;line-height:2;color:#555}
@@ -486,6 +486,15 @@ button:focus-visible{outline-color:#555555}
 #fpBuildingLinks .fp-building-link{width:100%}
 #paletteDetail .building-cases .quiet-link{margin-top:12px}
 @media(max-width:760px){#geometry #fpLevel3,#geometry #fpLevel4{padding-right:0}#geometry #fpLevel3:before,#geometry #fpLevel4:before,#geometry #fpLevel3:after,#geometry #fpLevel4:after{position:static;display:block;width:auto;margin-top:18px}}
+
+#geometry #fpLevel3,#geometry #fpLevel4{position:relative;padding-right:min(300px,28%);min-height:420px}
+#geometry #fpLevel3:before,#geometry #fpLevel4:before,#geometry #fpLevel3:after,#geometry #fpLevel4:after{content:none}
+.geometry-hover-stats{position:absolute;right:0;top:28px;width:230px;min-height:220px;border-top:1px solid #ddd;padding-top:12px;opacity:.45;transition:opacity .2s}
+.geometry-hover-stats.visible{opacity:1}
+.geometry-hover-stats h3{font-size:16px;font-weight:400;margin:12px 0 18px}
+.geometry-region-row{display:grid;grid-template-columns:42px 38px 1fr;align-items:center;gap:8px;font-size:11px;margin:11px 0;color:#666}
+.geometry-region-row i{height:3px;background:#eee;display:block}.geometry-region-row i b{height:3px;background:#777;display:block}
+@media(max-width:760px){#geometry #fpLevel3,#geometry #fpLevel4{padding-right:0}.geometry-hover-stats{position:static;width:auto;min-height:0;margin-top:24px}}
 </style>
 </head>
 <body>
@@ -640,7 +649,7 @@ function fpOpenSubcategory(i){
   document.getElementById("fpLeafGroupDescription").textContent=group.desc;
   document.getElementById("fpCrumbLeafGroup").textContent=group.name;
   document.getElementById("fpLeafGrid").innerHTML=group.groups.map((g,j)=>'<button class="fp-subcategory fp-leaf-card" onclick="fpOpenGeometryGroup('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><span class="geo-caption"><b>'+g.name+'</b><span>↗</span></span><small>'+g.desc+'</small></button>').join("");
-  fpShowLevel(3);return;
+  fpShowLevel(3);fpAttachGeometryStats("fpLevel3",group.groups);return;
  }
  const d=fpData[fpCategory],item=d.items[i],leaves=(fpLeafData[fpCategory]||[])[i]||[];
  document.getElementById("fpBackToSubcategory").textContent=item[0];
@@ -656,7 +665,7 @@ function fpOpenGeometryGroup(i){
  document.getElementById("fpCasesTitle").textContent=group.name;
  document.getElementById("fpCasesDescription").textContent=group.desc;
  document.getElementById("fpCasesGrid").innerHTML=group.types.map((t,j)=>'<button class="fp-case-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join("");
- fpShowLevel(4);
+ fpShowLevel(4);fpAttachGeometryStats("fpLevel4",group.types.map(t=>({name:t[0]})));
 }
 function fpOpenItem(i){
  window.fpCurrentLeafIndex=i;
@@ -717,6 +726,21 @@ function showPaletteBuildingsOnMap(){
  document.getElementById('countyPalette').innerHTML='<div class="smallcaps">PALETTE / '+p.id+'</div>'+matches.map(b=>'<p class="meta">'+b[0]+'｜'+b[1]+'｜'+b[2]+'</p>').join('')+'<p class="demo-note">目前為示範關聯，非實際完整調查。</p>';
 }
 
+
+function fpAttachGeometryStats(levelId,items){
+ const level=document.getElementById(levelId);if(!level)return;
+ let panel=level.querySelector(".geometry-hover-stats");
+ if(!panel){panel=document.createElement("aside");panel.className="geometry-hover-stats";level.appendChild(panel);}
+ const show=(item,index)=>{
+  const sets=[[18,14,22,31,15],[21,12,19,29,19],[16,18,24,27,15],[13,17,25,30,15]];
+  const values=sets[index%sets.length],regions=["台北","新北","台中","台南","高雄"];
+  panel.innerHTML='<div class="smallcaps">REGIONAL DISTRIBUTION / DEMO</div><h3>'+item.name+'</h3>'+regions.map((r,j)=>'<div class="geometry-region-row"><span>'+r+'</span><span>'+values[j]+'%</span><i><b style="width:'+values[j]+'%"></b></i></div>').join("")+'<p class="demo-note">比例為介面示意，非實地調查統計。</p>';
+  panel.classList.add("visible");
+ };
+ const cards=level.querySelectorAll(".fp-subcategory,.fp-case-card");
+ cards.forEach((card,i)=>{card.addEventListener("mouseenter",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));card.addEventListener("focus",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));});
+ if(items.length)show(items[0],0);
+}
 </script>
 <script>
 const palettes=[
