@@ -839,10 +839,31 @@ function fpRenderCaseVisual(){
  if(fpCategory==="pattern"){el.innerHTML='<div class="geo-version"><span class="smallcaps">REPETITION / PATTERN</span><svg viewBox="0 0 600 320"><g fill="none" stroke="#777" stroke-width="3">'+Array.from({length:8},(_,x)=>Array.from({length:4},(_,y)=>'<rect x="'+(35+x*67)+'" y="'+(25+y*68)+'" width="54" height="54"/>').join("")).join("")+'</g></svg><p class="meta">單元、接縫與重複節奏示意。</p></div>';return;}
  el.innerHTML='<div class="geo-version"><span class="smallcaps">ORNAMENT / RELIEF</span><svg viewBox="0 0 600 320"><g fill="none" stroke="#777" stroke-width="4"><path d="M300 35l58 75 92-10-26 88 60 70-100 8-84 28-84-28-100-8 60-70-26-88 92 10z"/><circle cx="300" cy="170" r="66"/><path d="M300 104v132m-66-66h132"/></g></svg><p class="meta">裝飾構件與浮雕輪廓示意。</p></div>';
 }
+
 function fpCategoryThumb(key,i){
- if(key==="texture")return '<svg viewBox="0 0 180 90"><rect x="12" y="10" width="156" height="70" fill="#d8d5cd"/><path d="M12 27l40-8 26 12-18 18 22 31M90 10l-8 24 22 14-12 32M140 10l-8 26 36 12" fill="none" stroke="#aaa69e" stroke-width="2"/><circle cx="38" cy="56" r="3" fill="#aaa69e"/><circle cx="120" cy="62" r="4" fill="#aaa69e"/></svg>';
- if(key==="pattern")return '<svg viewBox="0 0 180 90"><g fill="none" stroke="#777" stroke-width="1.5">'+Array.from({length:5},(_,x)=>Array.from({length:3},(_,y)=>'<rect x="'+(18+x*29)+'" y="'+(8+y*25)+'" width="24" height="20"/>').join("")).join("")+'</g></svg>';
- return '<svg viewBox="0 0 180 90"><g fill="none" stroke="#777" stroke-width="2"><path d="M90 8l18 20 28-3-8 27 18 20-28 5-28 12-28-12-28-5 18-20-8-27 28 3z"/><circle cx="90" cy="49" r="17"/><path d="M90 32v34M73 49h34"/></g></svg>';
+ const textureArts=[
+  '<path d="M18 10l32 18-12 20 28 20-12 12M90 8l-12 25 18 18-16 28M142 12l-18 24 28 20-12 22" fill="none" stroke="#888" stroke-width="2"/>',
+  '<g fill="#aaa69e">'+Array.from({length:34},(_,n)=>'<circle cx="'+(12+(n%8)*22)+'" cy="'+(12+Math.floor(n/8)*20)+'" r="'+(1+n%3)+'"/>').join("")+'</g>',
+  '<path d="M15 18h150M15 36h150M15 54h150M15 72h150" stroke="#aaa" stroke-width="2"/><circle cx="45" cy="18" r="5" fill="#888"/><circle cx="105" cy="54" r="5" fill="#888"/>',
+  '<rect x="12" y="12" width="156" height="66" fill="#b8b8b2"/><path d="M12 12l156 66M12 78l156-66" stroke="#eee" stroke-width="3"/>',
+  '<path d="M18 18q35 -10 55 12t-5 35q-25 20-45-2M95 12q35 15 18 40t35 22" fill="none" stroke="#888" stroke-width="3"/>'
+ ];
+ const patternArts=[
+  '<g fill="none" stroke="#888" stroke-width="1.5">'+Array.from({length:15},(_,n)=>'<rect x="'+(12+(n%5)*32)+'" y="'+(8+Math.floor(n/5)*25)+'" width="29" height="22"/>').join("")+'</g>',
+  '<g fill="none" stroke="#888" stroke-width="1.5">'+Array.from({length:15},(_,n)=>'<rect x="'+(12+(n%5)*32+(Math.floor(n/5)%2)*14)+'" y="'+(8+Math.floor(n/5)*22)+'" width="29" height="19"/>').join("")+'</g>',
+  '<g fill="#b8b8b2" stroke="#888">'+Array.from({length:13},(_,n)=>'<rect x="'+(12+(n%5)*32)+'" y="'+(8+Math.floor(n/5)*25)+'" width="'+(18+n%3*5)+'" height="20"/>').join("")+'</g>',
+  '<g fill="none" stroke="#888" stroke-width="2"><path d="M12 18h156M12 45h156M12 72h156"/><path d="M25 8v74M65 8v74M105 8v74M145 8v74"/></g>',
+  '<g fill="none" stroke="#888" stroke-width="2"><path d="M12 72L55 18l42 54 42-54 29 38"/><path d="M12 38l43 34 42-54 42 54 29-34"/></g>'
+ ];
+ const ornamentArts=[
+  '<path d="M25 75V25h130v50M25 38h130M40 25v50m100-50v50" fill="none" stroke="#777" stroke-width="3"/>',
+  '<path d="M90 10l20 24 34-4-10 32 22 22-38 3-28 12-28-12-38-3 22-22-10-32 34 4z" fill="none" stroke="#777" stroke-width="2"/><circle cx="90" cy="52" r="19" fill="none" stroke="#777"/>',
+  '<g fill="none" stroke="#777" stroke-width="2"><path d="M90 8v74M20 45h140M40 15l100 60M140 15L40 75"/><circle cx="90" cy="45" r="28"/></g>',
+  '<path d="M25 70q20-45 42 0t42 0 46 0M25 25q20 45 42 0t42 0 46 0" fill="none" stroke="#777" stroke-width="3"/>',
+  '<path d="M90 10l15 24 28-2-7 27 20 18-29 4-27 12-27-12-29-4 20-18-7-27 28 2z" fill="none" stroke="#777" stroke-width="2"/>'
+ ];
+ const art=key==="texture"?textureArts[i%5]:(key==="pattern"?patternArts[i%5]:ornamentArts[i%5]);
+ return '<svg viewBox="0 0 180 90" aria-hidden="true"><rect x="6" y="5" width="168" height="80" fill="#f3f3f0"/>'+art+'</svg>';
 }
 function mountGeometryLevels(){const host=document.getElementById(fpCategory==="geometry"?"geometryLevels":"shape");["fpLevel2","fpLevel3"].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==host)host.appendChild(el);});}
 let fpCategory = "geometry";
