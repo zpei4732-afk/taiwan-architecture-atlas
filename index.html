@@ -210,7 +210,7 @@ html,body,main,.view,.entry,.side,.palette-card,.detailbox,.mapwrap,.shapeitem{
 button:focus-visible{outline-color:#555555}
 
 /* Focused interaction revision */
-#color .color-tools{justify-content:flex-start;border-bottom:1px solid #eee;height:44px}
+#color .color-tools{justify-content:space-between;border-bottom:1px solid #eee;height:44px}
 #color .canvasbox{height:calc(100vh - 135px);min-height:450px;background:#fff}
 #color .side{top:50%;right:24px;transform:translateY(-50%);max-height:70%;border:1px solid #eee}
 #color .side h3{font-size:24px}
@@ -384,6 +384,23 @@ button:focus-visible{outline-color:#555555}
 @media(max-width:760px){#geometry .fp-subcategories{grid-template-columns:repeat(2,minmax(0,1fr))}#geometry .fp-case-visual{grid-template-columns:1fr}}
 
 
+
+/* Four-level Form & Pattern browser */
+#shape .fp-subcategories.fp-leaf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:16px}
+#shape .fp-leaf-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:150px;padding:10px;border:1px solid #e8e8e8}
+#shape .fp-leaf-card .geo-thumb{height:88px;background:#f5f5f3;display:flex;align-items:center;justify-content:center}
+#shape .fp-leaf-card .geo-thumb svg{width:100%;height:100%}
+#shape .fp-leaf-card .geo-caption{display:flex;justify-content:space-between;gap:8px;padding-top:8px}
+#shape .fp-leaf-card small{font-size:10px;line-height:1.45;color:#888}
+#shape .fp-level[hidden]{display:none!important}
+#shape .fp-breadcrumb{margin-bottom:18px}
+#shape .fp-section-title{padding-bottom:16px}
+#shape .fp-case-layout{padding-top:18px}
+#color .color-tools{display:flex;justify-content:space-between!important;align-items:center;height:44px;border-bottom:1px solid #eee}
+#color .color-tools .quiet-link:first-child{margin-right:auto}
+#color .color-tools .quiet-link:last-child{margin-left:auto}
+@media(max-width:900px){#shape .fp-subcategories.fp-leaf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#shape .fp-subcategories.fp-leaf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#shape .fp-leaf-card{min-height:135px;padding:8px}#shape .fp-leaf-card .geo-thumb{height:76px}}
 /* Related palette chips inside Form & Pattern */
 .fp-category-group{display:flex;flex-direction:column;gap:0}
 .fp-category-group .fp-category{width:100%}
@@ -468,9 +485,9 @@ button:focus-visible{outline-color:#555555}
   <div class="fp-intro"><p>從表面材質、排列方式與裝飾構件，辨識地方建築的視覺語彙。</p><span class="fp-level-mark">LEVEL 01 / CATEGORIES</span></div>
   
   <div class="fp-categories">
-   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">01</span><span><b>TEXTURE</b><small>材質、表面肌理與反光</small></span><span class="fp-arrow">↗</span></button><div class="fp-related-palettes" id="fpCategoryPalettesTexture"></div></div>
-   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">02</span><span><b>PATTERN</b><small>單元排列、拼接與重複節奏</small></span><span class="fp-arrow">↗</span></button><div class="fp-related-palettes" id="fpCategoryPalettesPattern"></div></div>
-   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">03</span><span><b>ORNAMENT</b><small>裝飾構件、浮雕、花磚與圖騰</small></span><span class="fp-arrow">↗</span></button><div class="fp-related-palettes" id="fpCategoryPalettesOrnament"></div></div>
+   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">01</span><span><b>TEXTURE</b><small>材質、表面肌理與反光</small></span><span class="fp-arrow">↗</span></button></div>
+   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">02</span><span><b>PATTERN</b><small>單元排列、拼接與重複節奏</small></span><span class="fp-arrow">↗</span></button></div>
+   <div class="fp-category-group"><button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">03</span><span><b>ORNAMENT</b><small>裝飾構件、浮雕、花磚與圖騰</small></span><span class="fp-arrow">↗</span></button></div>
   </div>
   
  </div>
@@ -823,12 +840,10 @@ function fpRenderTags(){
 function fpToggleTag(el){el.classList.toggle("active");}
 function fpBackToIndex(){fpShowLevel(fpCategory==="geometry"?2:1);}
 function fpShowLevel(n){
- document.getElementById("fpLevel1").hidden = n !== 1;
- document.getElementById("fpLevel2").hidden = n !== 2;
- document.getElementById("fpLevel3").hidden = n !== 3;
+ [1,2,3,4].forEach(level=>{const el=document.getElementById("fpLevel"+level);if(el)el.hidden=level!==n;});
  const activeGeometry=document.getElementById("geometry").classList.contains("active");
  const ix=document.querySelector("#"+(activeGeometry?"geometry":"shape")+" .fp-index");
- if(ix)ix.textContent=fpCategory==="geometry"?(n===2?"01 — 05":"0"+n+" / 03"):(n===1?"01 — 03":"0"+n+" / 03");
+ if(ix)ix.textContent=activeGeometry?(n===2?"01 — 05":"0"+n+" / 03"):(["01 — 03","LEVEL 02","LEVEL 03","LEVEL 04"][n-1]);
 }
 const fpDemoBuildings={
  geometry:[["台北街屋連續窗洞","台北","窗洞比例／連續開口",364,104],["台南街屋立面","台南","立面分割／騎樓開口",215,522]],
@@ -857,7 +872,7 @@ function renderShapeCategoryPalettes(){
  ["texture","pattern","ornament"].forEach(key=>{const el=document.getElementById("fpCategoryPalettes"+key[0].toUpperCase()+key.slice(1));if(el)el.innerHTML=fpPaletteChips(key);});
 }
 function showShapePalette(i){
- fpPaletteReturnContext={category:fpCategory,level:document.getElementById("fpLevel3").hidden?2:3,item:window.fpCurrentSubcategoryIndex};
+ fpPaletteReturnContext={category:fpCategory,level:document.getElementById("fpLevel4").hidden?3:4,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex};
  showPalette(i);
  document.getElementById("paletteReturnShape").hidden=false;
 }
@@ -865,38 +880,77 @@ function returnFromShapePalette(){
  const c=fpPaletteReturnContext;document.getElementById("paletteReturnShape").hidden=true;
  if(!c){openView("shape");return;}
  openView("shape");fpOpenCategory(c.category);
- if(c.level===3&&Number.isInteger(c.item))fpOpenSubcategory(c.item);
+ if(c.level>=3&&Number.isInteger(c.item)){fpOpenSubcategory(c.item);if(c.level===4&&Number.isInteger(c.leaf))fpOpenItem(c.leaf);}
+}
+
+const fpLeafData={
+ texture:[
+  [["天然裂痕","裂紋、斷面與風化痕跡。"],["網狀龜裂","表面細裂紋交錯形成的網狀肌理。"],["剝落缺損","表層剝落後露出的底層與邊界。"]],
+  [["粗顆粒洗石子","骨材尺寸、密度與分布。"],["細顆粒洗石子","細密骨材形成的均勻表面。"],["混合骨材","不同粒徑與顏色的顆粒混合。"]],
+  [["模板孔洞","混凝土表面留下的孔洞與排列。"],["抹刀痕","施工抹痕形成的方向性紋理。"],["水泥風化","表面色差、粉化與侵蝕痕跡。"]],
+  [["亮面釉","高反射釉面與光線變化。"],["霧面釉","低反射、柔和的釉面質感。"],["釉裂紋","釉層表面細緻裂紋。"]],
+  [["塗料刷痕","塗刷方向與重疊痕跡。"],["金屬氧化","金屬表面氧化與色澤變化。"],["玻璃反射","玻璃表面的反射與透光特徵。"]]
+ ],
+ pattern:[
+  [["方形馬賽克","小方形單元等距拼接。"],["不規則馬賽克","不同尺寸單元自由拼接。"],["跳色馬賽克","以局部異色單元形成節奏。"],["漸層馬賽克","色彩由深至淺逐步轉換。"]],
+  [["等距排列","相同單元以固定間距重複。"],["交錯排列","相鄰列錯位形成連續節奏。"],["連續模組","模組邊界彼此銜接延展。"]],
+  [["散點排列","單元分散、不形成固定網格。"],["混合尺寸","不同尺寸單元交錯出現。"],["密度變化","局部疏密不同的排列。"]],
+  [["局部規則","局部單元規則、整體有所變化。"],["錯位重複","重複單元以偏移方式排列。"],["混合節奏","多種排列規則交替出現。"]],
+  [["水平延展","圖樣沿水平軸延伸。"],["垂直延展","圖樣沿垂直軸延伸。"],["斜向延展","圖樣沿斜向形成方向感。"]]
+ ],
+ ornament:[
+  [["預鑄水泥花飾","預製水泥構件的裝飾輪廓。"],["線腳裝飾","牆面或窗框上的線性凸飾。"],["通風花格","兼具通風與裝飾的水泥構件。"]],
+  [["淺浮雕","淺層起伏的表面圖像。"],["深浮雕","具有明顯厚度與陰影的浮雕。"],["凹刻線紋","以凹刻線條構成的裝飾。"]],
+  [["幾何花磚","幾何單元組合成連續圖案。"],["花卉花磚","植物與花卉圖案。"],["圖像花磚","具象圖像或場景裝飾。"]],
+  [["木作雕刻","木質構件上的刻紋。"],["石材雕刻","石材表面刻線與造型。"],["金屬鏤空","金屬片材切割形成的圖樣。"]],
+  [["民俗圖騰","具有地方文化意涵的象徵圖像。"],["抽象符號","幾何化或抽象化的視覺符號。"],["文字裝飾","文字、數字或字形構成的裝飾。"]]
+ ]
+};
+function fpLeafThumb(key,parent,i){
+ const cracks='<path d="M12 12l28 14-10 24 28 14-8 22M80 8l-12 28 20 18-15 30M130 10l-18 24 30 18-14 28" stroke="#777" stroke-width="2" fill="none"/>';
+ const tiles='<g fill="none" stroke="#888" stroke-width="2">'+Array.from({length:15},(_,n)=>'<rect x="'+(12+(n%5)*32)+'" y="'+(8+Math.floor(n/5)*25)+'" width="29" height="22"/>').join('')+'</g>';
+ const dots='<g fill="#aaa69e">'+Array.from({length:24},(_,n)=>'<circle cx="'+(16+(n%6)*29)+'" cy="'+(13+Math.floor(n/6)*20)+'" r="'+(2+n%3)+'"/>').join('')+'</g>';
+ const art=key==='texture'?(parent===0?cracks:dots):(key==='pattern'?tiles:cracks);
+ return '<svg viewBox="0 0 180 90" aria-hidden="true"><rect x="6" y="5" width="168" height="80" fill="#f3f3f0"/>'+art+'</svg>';
 }
 function fpOpenCategory(key){
- fpCategory = key;
- renderShapeCategoryPalettes();
- mountGeometryLevels();
- const d = fpData[key];
- document.getElementById("fpCategoryNumber").textContent = d.number;
- document.getElementById("fpCategoryTitle").textContent = d.title;
- document.getElementById("fpCategoryDescription").textContent = d.description;
- document.getElementById("fpCrumbCategory").textContent = d.title;
+ fpCategory=key;mountGeometryLevels();const d=fpData[key];
+ document.getElementById("fpCategoryNumber").textContent=d.number;
+ document.getElementById("fpCategoryTitle").textContent=d.title;
+ document.getElementById("fpCategoryDescription").textContent=d.description;
+ document.getElementById("fpCrumbCategory").textContent=d.title;
  const freq=key==="geometry"?fpDemoFrequency.geometry:[],max=freq.length?Math.max(...freq.map(x=>x[1])):1;
- document.getElementById("fpFrequency").innerHTML=key==="geometry"?'<div class="smallcaps">REGIONAL OCCURRENCE / DEMO</div><h3>各地區出現頻率</h3><div class="fp-frequency-grid">'+freq.map(x=>'<div class="fp-frequency-item">'+x[0]+'<div class="fp-frequency-track"><div class="fp-frequency-fill" style="width:'+(x[1]/max*100)+'%"></div></div><span class="fp-frequency-count">'+x[1]+' <small>筆示範紀錄</small></span></div>').join('')+'</div><p class="demo-note">目前為假資料，僅示範地區比較；正式統計需以有來源的建築調查筆數計算。</p>':'';
- document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>key==="geometry"?'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryThumb(i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>':'<div class="fp-subcategory-wrap"><button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpCategoryThumb(key,i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button><div class="fp-related-palettes">'+fpPaletteChips(key,i)+'</div></div>').join("");
+ document.getElementById("fpFrequency").innerHTML=key==="geometry"?'<div class="smallcaps">REGIONAL OCCURRENCE / DEMO</div><h3>各地區出現頻率</h3><div class="fp-frequency-grid">'+freq.map(x=>'<div class="fp-frequency-item">'+x[0]+'<div class="fp-frequency-track"><div class="fp-frequency-fill" style="width:'+(x[1]/max*100)+'%"></div></div><span class="fp-frequency-count">'+x[1]+' <small>筆示範紀錄</small></span></div>').join("")+'</div><p class="demo-note">目前為假資料，僅示範地區比較；正式統計需以有來源的建築調查筆數計算。</p>':'';
+ document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>key==="geometry"?'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryThumb(i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>':'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpCategoryThumb(key,i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>').join("");
  fpShowLevel(2);
 }
 function fpOpenSubcategory(i){
- window.fpCurrentSubcategoryIndex=i;
- const d = fpData[fpCategory], item = d.items[i];
- document.getElementById("fpCrumbSubcategory").textContent = item[0];
- document.getElementById("fpBackCategory").textContent = d.title;
- document.getElementById("fpCaseTitle").textContent = item[0];
- const paletteArea=document.getElementById("fpCasePalettes");if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpPaletteChips(fpCategory,i);
- fpRenderCaseVisual();
- document.getElementById("fpCaseDescription").textContent = item[1];
- document.getElementById("fpCaseObservation").textContent = item[1];
- document.getElementById("fpCaseTags").innerHTML = fpAttributes.map(t => '<span class="fp-tag">'+t+'</span>').join("");
- document.getElementById("fpCaseLocationMaterial").textContent=fpCategory==="geometry"?"此細項對應建築開口、比例與立面構成；以下提供代表建物的線稿與材質版本示意。":"此分類以代表建築案例展示表面、排列或裝飾特徵；地區與材質關聯尚待實際採集驗證。";
- const buildings=fpDemoBuildings[fpCategory]||[];
- document.getElementById("fpBuildingLinks").innerHTML=buildings.map((b,j)=>'<button class="fp-building-link" onclick="openShapeBuildingOnMap('+j+')"><span><b>'+b[0]+'</b><small>'+b[1]+' · '+b[2]+'</small></span><span>地圖定位 ↗</span></button>').join('');
+ window.fpCurrentSubcategoryIndex=i;const d=fpData[fpCategory],item=d.items[i],leaves=(fpLeafData[fpCategory]||[])[i]||[];
+ document.getElementById("fpBackToSubcategory").textContent=d.title;
+ document.getElementById("fpLeafGroupTitle").textContent=item[0];
+ document.getElementById("fpLeafGroupDescription").textContent=item[1];
+ document.getElementById("fpCrumbLeafGroup").textContent=item[0];
+ document.getElementById("fpLeafGrid").innerHTML=leaves.map((leaf,j)=>'<button class="fp-subcategory fp-leaf-card" onclick="fpOpenItem('+j+')"><div class="geo-thumb">'+fpLeafThumb(fpCategory,i,j)+'</div><span class="geo-caption"><b>'+leaf[0]+'</b><span>↗</span></span><small>'+leaf[1]+'</small></button>').join("");
  fpShowLevel(3);
 }
+function fpOpenItem(i){
+ window.fpCurrentLeafIndex=i;const d=fpData[fpCategory],parent=window.fpCurrentSubcategoryIndex,leaf=fpLeafData[fpCategory][parent][i];
+ document.getElementById("fpCrumbSubcategory").textContent=leaf[0];
+ document.getElementById("fpBackCategory").textContent=d.items[parent][0];
+ document.getElementById("fpCaseTitle").textContent=leaf[0];
+ document.getElementById("fpCaseDescription").textContent=leaf[1];
+ document.getElementById("fpCaseObservation").textContent=leaf[1];
+ const paletteArea=document.getElementById("fpCasePalettes");
+ if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpPaletteChips(fpCategory,parent);
+ fpRenderCaseVisual();
+ document.getElementById("fpCaseTags").innerHTML="";
+ document.getElementById("fpCaseLocationMaterial").textContent="此頁為最下級項目詳細頁；色票與建物連結為示範對應，正式內容需以實際採集資料確認。";
+ const buildings=fpDemoBuildings[fpCategory]||[];
+ document.getElementById("fpBuildingLinks").innerHTML=buildings.map((b,j)=>'<button class="fp-building-link" onclick="openShapeBuildingOnMap('+j+')"><span><b>'+b[0]+'</b><small>'+b[1]+' · '+b[2]+'</small></span><span>地圖定位 ↗</span></button>').join("");
+ fpShowLevel(4);
+}
+function fpBackToIndex(){fpShowLevel(1);}
+function fpBackToCategory(){fpShowLevel(2);}
 function openShapeBuildingOnMap(index){
  const b=(fpDemoBuildings[fpCategory]||[])[index];if(!b)return;
  openView('region');setRegionMode('form');
@@ -912,7 +966,7 @@ function openShapeBuildingOnMap(index){
  mapLeader.innerHTML='';
 }
 function fpBackToCategory(){fpOpenCategory(fpCategory);}
-function fpBackToCategory(){fpOpenCategory(fpCategory);}
+function fpBackToCategory(){fpShowLevel(2);}
 // FORM & PATTERN 已整合至地區頁的形態視圖。
 </script>
 </body></html>
