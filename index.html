@@ -989,52 +989,10 @@ function mapDrawLeader(el=mapSelected||mapHover){
  mapLeader.innerHTML='<path d="M'+x1+' '+y1+' L'+mid+' '+y1+' L'+mid+' '+y2+' L'+x2+' '+y2+'" fill="none" stroke="#626a70" stroke-width="1.35"/><circle cx="'+x1+'" cy="'+y1+'" r="3" fill="#626a70"/>';
 }
 
-// Whole-main-island outline is an independent regional entry.
-// A transparent, wider stroke expands the hit area without changing the visible map.
+// Whole-island outline hit testing is disabled for now.
+// County polygons are the only selectable map regions.
 const mainlandOutline=document.getElementById("mainlandOutline");
-let mainlandHitArea=null;
-if(mainlandOutline){
- mainlandHitArea=mainlandOutline.cloneNode(false);
- mainlandHitArea.removeAttribute("id");
- mainlandHitArea.setAttribute("fill","none");
- mainlandHitArea.setAttribute("stroke","transparent");
- mainlandHitArea.setAttribute("stroke-width","38");
- mainlandHitArea.setAttribute("stroke-linecap","round");
- mainlandHitArea.setAttribute("stroke-linejoin","round");
- mainlandHitArea.style.cursor="pointer";
- mainlandHitArea.style.pointerEvents="stroke";
- mainlandHitArea.setAttribute("aria-label","全台灣本島整體資料入口");
- mainlandHitArea.setAttribute("role","button");
- mainlandHitArea.setAttribute("tabindex","0");
- mainlandOutline.style.pointerEvents="none";
- // Keep the whole-island outline hit target behind county targets.
- const countyShapes=document.getElementById("countyShapes");
- mainlandOutline.parentNode.insertBefore(mainlandHitArea,countyShapes||null);
- const showMainlandInfo=()=>{
-  if(mapSelected&&mapSelected!==mainlandHitArea)return;
-  document.getElementById("countyTitle").textContent="台灣本島";
-  document.getElementById("countyText").textContent=regionMode==="color"?"本島整體色彩概況；點擊外框進入全台灣本島資料。":"本島整體型態概況；點擊外框進入全台灣本島資料。";
-  document.getElementById("countyPalette").innerHTML='<button class="quiet-link region-explore" onclick="openRegionDetail(\'全台灣本島\',\''+regionMode+'\')">探索台灣本島 ↗</button>';
-  mapDrawLeader(mainlandHitArea);
- };
- const clearMainlandInfo=()=>{
-  if(mapSelected===mainlandHitArea)return;
-  document.getElementById("countyTitle").textContent="選擇一個縣市";
-  document.getElementById("countyText").textContent=regionMode==="color"?"移入縣市預覽，點擊後查看代表色彩組合。":"移入縣市預覽，點擊後查看形態與圖樣觀察項目。";
-  document.getElementById("countyPalette").innerHTML="";
-  mapDrawLeader(null);
- };
- mainlandHitArea.addEventListener("mouseenter",showMainlandInfo);
- const enterMainland=()=>{
-  mapSelected=mainlandHitArea;
-  mapHover=null;
-  document.querySelectorAll(".county").forEach(c=>c.classList.remove("selected","hovered"));
-  showMainlandInfo();
-  openRegionDetail("全台灣本島");
- };
- mainlandHitArea.addEventListener("click",e=>{e.stopPropagation();enterMainland();});
- mainlandHitArea.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enterMainland();}});
-}
+if(mainlandOutline) mainlandOutline.style.pointerEvents="none";
 // Add invisible stroke-only hit areas around each county. The visible
 // county shapes stay unchanged; expanded targets make narrow regions
 // (such as Yilan) easier to select without enlarging the whole-island border.
@@ -1066,16 +1024,8 @@ document.querySelectorAll('.county').forEach(el=>{
  el.addEventListener('mouseleave',()=>{if(!mapSelected)el.classList.remove('hovered');});
  el.addEventListener('click',()=>mapShowCounty(el));
 });
-// Clear hover previews only after leaving the complete map + information panel.
-mapGrid.addEventListener('mouseleave',()=>{
- if(mapSelected)return;
- mapHover=null;
- document.querySelectorAll('.county').forEach(c=>c.classList.remove('hovered'));
- document.getElementById('countyTitle').textContent='選擇一個縣市';
- document.getElementById('countyText').textContent=regionMode==='color'?'移入縣市預覽，點擊後查看代表色彩組合。':'移入縣市預覽，點擊後查看形態與圖樣觀察項目。';
- document.getElementById('countyPalette').innerHTML='';
- mapDrawLeader(null);
-});
+// Keep the last county preview visible until another county is hovered
+// or the user explicitly resets the map.
 mapSvg.addEventListener('click',e=>{if(e.target===mapSvg){resetMapView();}});
 mapSvg.addEventListener('wheel',e=>{
  e.preventDefault();const p=mapSvg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
