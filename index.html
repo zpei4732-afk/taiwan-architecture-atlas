@@ -309,6 +309,11 @@ button:focus-visible{outline-color:#555555}
 #home.active{display:block}
 .landing-explore{position:relative;min-height:calc(100vh - 64px);overflow:hidden;background:#e8e6e1;color:#252522}
 .landing-visual{position:absolute;inset:0;background-size:cover;background-position:center;transition:background-image .35s ease,opacity .35s ease}
+.landing-visual{opacity:0;background-image:none;transition:opacity .25s ease}.landing-visual.is-visible{opacity:1}.landing-detail{visibility:hidden}.landing-detail.is-revealed{visibility:visible}
+#region .map-mode-switch{display:flex;gap:6px;border:0}
+#region .map-mode-switch button{display:flex;align-items:center;gap:8px;border:1px solid #deded9;background:#fff;padding:9px 14px;color:#555;font-size:12px}
+#region .map-mode-switch button span{font-size:16px;line-height:1}
+#region .map-mode-switch button.active{background:#222;color:#fff;border-color:#222}
 .landing-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(248,247,243,.94) 0%,rgba(248,247,243,.84) 34%,rgba(248,247,243,.24) 68%,rgba(0,0,0,.06) 100%)}
 .landing-menu{position:absolute;z-index:2;left:clamp(28px,8vw,120px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .landing-choice{border:0;background:none;padding:3px 0;color:rgba(35,35,32,.48);font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;line-height:1.25;cursor:pointer;transition:color .2s,transform .25s}
@@ -336,14 +341,14 @@ button:focus-visible{outline-color:#555555}
 <main>
 <section id="home" class="view active">
  <div class="landing-explore" id="landingExplore" onmouseleave="landingHideDetail()">
-  <div class="landing-visual" id="landingVisual" role="img" aria-label="台灣建築影像" style="background-image:url('https://www.fountain.org.tw/upload/repository/b503cae7eeb0c930c64b222c08b1fda6image_normal.jpg')"></div>
+  <div class="landing-visual" id="landingVisual" role="img" aria-label=""></div>
   <div class="landing-menu" aria-label="探索方式">
    <button class="landing-choice is-selected" data-choice="color" type="button" onclick="landingChoose('color',true)" onmouseenter="landingChoose('color',false)" onfocus="landingChoose('color',false)">色彩</button>
    <button class="landing-choice" data-choice="region" type="button" onclick="landingChoose('region',true)" onmouseenter="landingChoose('region',false)" onfocus="landingChoose('region',false)">地區</button>
    
   </div>
   <aside class="landing-detail" id="landingDetail" aria-live="polite">
-   <p id="landingDescription">從建築的色彩、材質與表面，發現台灣日常環境中的色彩組合。</p>
+   <p id="landingDescription"></p>
    <button type="button" onclick="openView(window.landingCurrent || 'color')">進入探索 <span>↗</span></button>
   </aside>
   <div class="landing-index">TAIWAN ARCHITECTURE ATLAS</div>
@@ -373,7 +378,7 @@ button:focus-visible{outline-color:#555555}
 <section id="region" class="view">
  <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">地區分布</button></div>
  <div class="viewhead"><div><div class="kicker">02 / GEOGRAPHICAL INDEX</div><h2>地方建築圖譜</h2></div><p>以縣市作為入口，切換觀察各地的建築色彩，或開口、材質、排列與裝飾形式。</p></div>
- <div class="mapwrap"><div class="map-controls"><div class="map-mode-switch" role="group" aria-label="地圖資料視圖"><button type="button" class="active" data-map-mode="color" onclick="setRegionMode('color')">色彩</button><button type="button" data-map-mode="form" onclick="setRegionMode('form')">形態</button></div><button type="button" onclick="resetMapView()">← 全台灣</button><span>SCROLL TO ZOOM</span></div><div class="mapgrid"><div id="mapStage"><svg id="twmap" viewBox="0 0 600 760" role="img" aria-label="台灣縣市色彩分布示意圖">
+ <div class="mapwrap"><div class="map-controls"><div class="map-mode-switch" role="group" aria-label="地圖資料視圖"><button type="button" class="active" data-map-mode="color" aria-pressed="true" onclick="setRegionMode('color')"><span aria-hidden="true">◉</span> 色彩</button><button type="button" data-map-mode="form" aria-pressed="false" onclick="setRegionMode('form')"><span aria-hidden="true">▦</span> 形態</button></div><button type="button" onclick="resetMapView()">← 全台灣</button><span>SCROLL TO ZOOM</span></div><div class="mapgrid"><div id="mapStage"><svg id="twmap" viewBox="0 0 600 760" role="img" aria-label="台灣縣市色彩分布示意圖">
  <path d="M355 28 L390 62 384 105 410 145 396 190 376 230 360 276 340 320 321 365 300 412 277 459 257 508 233 555 212 602 185 650 151 687 124 677 132 633 153 591 167 548 187 505 203 462 222 417 244 370 266 321 286 274 303 226 318 179 324 128 330 83Z" fill="#fff" stroke="#777" stroke-width="1.6"/>
  <g id="countyShapes">
  <path class="county" data-county="基隆" fill="#fff" d="M356 45l34 17-8 35-34-12z"/><path class="county" data-county="台北" fill="#fff" d="M348 85l39 0-3 38-43-4z"/><path class="county" data-county="新北" fill="#fff" d="M326 119l61 5-12 57-55-13z"/><path class="county" data-county="桃園" fill="#fff" d="M310 166l55 2-8 49-57-3z"/><path class="county" data-county="新竹" fill="#fff" d="M296 214l59 3-9 47-60-5z"/><path class="county" data-county="苗栗" fill="#fff" d="M279 260l67 4-14 50-63-8z"/><path class="county" data-county="台中" fill="#fff" d="M263 307l69 7-17 56-67-8z"/><path class="county" data-county="彰化" fill="#fff" d="M245 362l68 8-17 39-68-6z"/><path class="county" data-county="南投" fill="#fff" d="M299 369l34-3-19 64-38 37-29-37z"/><path class="county" data-county="雲林" fill="#fff" d="M226 404l69 7-19 42-67-4z"/><path class="county" data-county="嘉義" fill="#fff" d="M207 449l68 4-20 47-67-4z"/><path class="county" data-county="台南" fill="#fff" d="M187 496l68 3-20 52-65-4z"/><path class="county" data-county="高雄" fill="#fff" d="M170 548l66 3-26 61-58-10z"/><path class="county" data-county="屏東" fill="#fff" d="M151 600l59 12-24 70-48-8z"/><path class="county" data-county="宜蘭" fill="#fff" d="M373 183l36 13-32 57-37-10z"/><path class="county" data-county="花蓮" fill="#fff" d="M340 245l38 8-60 171-36-16z"/><path class="county" data-county="台東" fill="#fff" d="M282 420l36 8-58 139-35-13z"/>
@@ -406,20 +411,32 @@ const landingChoices={
  color:{description:'從建築的色彩、材質與表面，發現台灣日常環境中的色彩組合。',image:'https://www.fountain.org.tw/upload/repository/b503cae7eeb0c930c64b222c08b1fda6image_normal.jpg',alt:'台灣公共建築的釉面磚與裝飾色彩'},
  region:{description:'從地區出發，在色彩與形態兩種視圖之間切換，觀察不同地方的建築樣貌。',image:'https://newtaipei.travel/content/images/attractions/25199/1920x1080_attractions-image-ednhaec4nekngjgcawb2gw.jpg',alt:'台灣街區的建築立面與街道'}
 };
-window.landingCurrent='color';
+window.landingCurrent=null;
+let landingTapKey=null;
 function landingChoose(key,clicked){
  const item=landingChoices[key];if(!item)return;
+ const isTouch=window.matchMedia('(hover: none), (pointer: coarse)').matches;
+ if(clicked && isTouch){
+  if(landingTapKey===key){openView(key);landingTapKey=null;return;}
+  landingTapKey=key;
+ }else if(clicked){openView(key);return;}
  window.landingCurrent=key;
  document.querySelectorAll('.landing-choice').forEach(b=>b.classList.toggle('is-selected',b.dataset.choice===key));
  const visual=document.getElementById('landingVisual');
  visual.style.backgroundImage='url("'+item.image+'")';
+ visual.classList.add('is-visible');
  visual.setAttribute('aria-label',item.alt);
  document.getElementById('landingDescription').textContent=item.description;
- const detail=document.getElementById('landingDetail');
- detail.classList.add('is-revealed');
+ document.getElementById('landingDetail').classList.add('is-revealed');
 }
-
-function landingHideDetail(){document.getElementById('landingDetail')?.classList.remove('is-revealed')}
+function landingHideDetail(){
+ if(window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+  document.getElementById('landingDetail')?.classList.remove('is-revealed');
+  document.getElementById('landingVisual')?.classList.remove('is-visible');
+  document.querySelectorAll('.landing-choice').forEach(b=>b.classList.remove('is-selected'));
+  window.landingCurrent=null;
+ }
+}
 function openView(id){if(id==='shape')id='region';document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');const colorViews=['color','palettes','paletteDetail'];document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection()}
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
@@ -631,13 +648,17 @@ let fpCategory = "geometry";
 let regionMode='color';
 function setRegionMode(mode){
  regionMode=mode;
- document.querySelectorAll('[data-map-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mapMode===mode));
- if(mapSelected)mapShowCounty(mapSelected);
- else{
-  document.getElementById('countyTitle').textContent='選擇一個縣市';
-  document.getElementById('countyText').textContent=mode==='color'?'移入縣市預覽，點擊後查看代表色彩組合。':'移入縣市預覽，點擊後查看形態與圖樣觀察項目。';
-  document.getElementById('countyPalette').innerHTML='';
- }
+ document.querySelectorAll('[data-map-mode]').forEach(b=>{
+  const active=b.dataset.mapMode===mode;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-pressed',active?'true':'false');
+ });
+ const title=document.getElementById('countyTitle'),desc=document.getElementById('countyText'),content=document.getElementById('countyPalette');
+ if(mapSelected){mapShowCounty(mapSelected);return;}
+ title.textContent='選擇一個縣市';
+ desc.textContent=mode==='color'?'切換至色彩視圖：選取縣市後查看代表色彩組合。':'切換至形態視圖：選取縣市後查看 Geometry、Texture、Pattern 與 Ornament。';
+ content.innerHTML='';
+ mapLeader.innerHTML='';
 }
 function renderCountyForm(name){
  const items=[['Geometry','開口數量、窗洞位置、比例與立面分割'],['Texture','石材裂痕、洗石子顆粒、水泥肌理與釉面反光'],['Pattern','馬賽克拼接、規則重複、隨機與方向性排列'],['Ornament','水泥裝飾、浮雕、花磚與地方圖騰']];
