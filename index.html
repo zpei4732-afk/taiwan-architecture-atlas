@@ -1079,13 +1079,19 @@ function fpOpenSubcategory(i){
  fpShowLevel(3);
 }
 
+function fpCaseThumb(i){
+ const art=i===0
+  ?'<path d="M18 105V30l72-18 72 18v75M30 105V49h48v56M102 49h48v56M18 39h144M90 12v93" fill="none" stroke="#666" stroke-width="2"/><path d="M8 106h164" stroke="#aaa"/>'
+  :'<path d="M16 105V36l74-24 74 24v69M8 38h164M24 46h132M34 54v51m112-51v51M16 105h148" fill="none" stroke="#666" stroke-width="2"/><path d="M8 38l82-28 82 28" fill="none" stroke="#777" stroke-width="3"/>';
+ return '<svg viewBox="0 0 180 120" aria-hidden="true"><rect x="5" y="5" width="170" height="110" fill="#f3f3f0"/>'+art+'</svg>';
+}
 function fpOpenItem(i){
  window.fpCurrentLeafIndex=i;
  const d=fpData[fpCategory],parent=window.fpCurrentSubcategoryIndex,leaf=fpLeafData[fpCategory][parent][i];
  document.getElementById("fpCasesTitle").textContent=leaf[0];
  document.getElementById("fpCasesDescription").textContent=leaf[1];
  const buildings=fpDemoBuildings[fpCategory]||[];
- document.getElementById("fpCasesGrid").innerHTML=buildings.map((b,j)=>'<button class="fp-case-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpLeafThumb(fpCategory,parent,j)+'</div><b>'+b[0]+'</b><small>'+b[1]+' · '+b[2]+'</small></button>').join("");
+ document.getElementById("fpCasesGrid").innerHTML=buildings.map((b,j)=>'<button class="fp-case-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpCaseThumb(j)+'</div><b>'+b[0]+'</b><small>'+b[1]+' · '+b[2]+'</small></button>').join("");
  fpShowLevel(4);
 }
 function fpOpenCase(i){
