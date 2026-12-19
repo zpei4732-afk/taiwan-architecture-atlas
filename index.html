@@ -594,7 +594,7 @@ button:focus-visible{outline-color:#555555}
 #regionDetail .detailbox{padding-top:8px}
 </style></head>
 <body>
-<header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">形態</button><button data-view="geometry" onclick="openView('geometry')">Geometry</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
+<header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">形態</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
 <section id="home" class="view active">
  <div class="landing-explore" id="landingExplore" onmouseleave="landingHideDetail()">
@@ -691,7 +691,7 @@ button:focus-visible{outline-color:#555555}
  </div>
 
 </section>
-<section id="geometry" class="view"><div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">GEOMETRY</button></div><div class="fp-heading"><div><div class="fp-kicker">04 / GEOMETRY INDEX</div><h1>Geometry</h1><div class="fp-subtitle">OPENINGS / PROPORTION / FACADE / MASSING</div></div><div class="fp-index">01 — 05</div></div><div id="geometryLevels"></div></section>
+<section id="geometry" class="view" hidden><div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">GEOMETRY</button></div><div class="fp-heading"><div><div class="fp-kicker">04 / GEOMETRY INDEX</div><h1>Geometry</h1><div class="fp-subtitle">OPENINGS / PROPORTION / FACADE / MASSING</div></div><div class="fp-index">01 — 05</div></div><div id="geometryLevels"></div></section>
 
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js">
@@ -1072,7 +1072,7 @@ function regionAtlasRender(){
  const root=document.getElementById("regionDetailSample");if(!root)return;
  const region=regionAtlasState.region,category=regionAtlasState.category,items=regionAtlasData(category),label=regionAtlasTitle();
  const item=regionAtlasState.item?items.find(x=>x.id===regionAtlasState.item):null;
- const note='<p class="demo-note">目前頁面為互動架構示意；案例、照片對應、比例與地區關聯尚非經實地採集的完整資料。</p>';
+ const note='<p class="demo-note">網路照片僅作視覺參考，不代表照片中的建物位於此縣市或符合此分類；分類內容與統計數字目前為編輯用示意資料，尚未經逐棟調查核實。</p>';
  let html="";
  if(regionAtlasState.page==="overview"){
   const representative=regionAtlasRepresentative();
@@ -1133,7 +1133,7 @@ function openRegionDetail(name,category=regionMode){
  regionAtlasState={region:name,category:category==="form"?"form":"color",page:"overview",item:null};
  document.getElementById("regionDetailTitle").textContent=name;
  document.getElementById("regionDetailName").textContent=name;
- document.getElementById("regionDetailText").textContent=regionAtlasState.category==="color"?"色彩概論":"型態概論";
+ document.getElementById("regionDetailText").textContent=regionAtlasState.category==="color"?"色彩概論":"FORM & PATTERN 概論：Texture、Pattern、Ornament 分類獨立呈現。";
  regionAtlasRender();openView("regionDetail");
 }
 
