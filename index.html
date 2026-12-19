@@ -1098,11 +1098,23 @@ function regionAtlasRender(){
 }
 function regionAtlasColor(i){return ["#718778","#b8a48b","#a95e4b","#526b7c","#d6c18e","#888983"][i%6];}
 function regionAtlasSwatches(item){const colors=item.colors||["#b8a48b","#718778","#888983"];return '<div class="region-atlas-swatches">'+colors.map(c=>'<i style="background:'+c+'"></i>').join("")+'</div>';}
-function regionAtlasCard(item){
+const regionAtlasPhotos={
+ color:["https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=82"],
+ texture:["https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=82"],
+ pattern:["https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=82"],
+ ornament:["https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=82","https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=82"]
+};
+function regionAtlasPhotoFor(item,index=0){
+ const key=regionAtlasState.category==="color"?"color":(item.group||"texture");
+ const photos=regionAtlasPhotos[key]||regionAtlasPhotos.texture;
+ return photos[Math.abs(index)%photos.length];
+}
+function regionAtlasCard(item,index=0){
+ const photo=regionAtlasPhotoFor(item,index);
  if(regionAtlasState.category==="color"){
-  return '<button class="region-atlas-card region-atlas-poster" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')"><div class="region-atlas-poster-photo" style="background-image:url(\''+regionAtlasPhoto+'\')"></div><div class="region-atlas-poster-palette">'+(item.colors||[]).map(c=>'<i style="background:'+c+'"></i>').join("")+'</div><b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.material||"建築表面材質示意")+'</small><span>查看色彩項目 ↗</span></button>';
+  return '<button class="region-atlas-card region-atlas-poster" onclick="regionAtlasSetPage(\\'detail\\',\\''+item.id+'\\')"><div class="region-atlas-poster-photo" style="background-image:url(\\''+photo+'\\')"></div><div class="region-atlas-poster-palette">'+(item.colors||[]).map(c=>'<i style="background:'+c+'"></i>').join("")+'</div><b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.material||"建築表面材質示意")+'</small><span>查看色彩項目 ↗</span></button>';
  }
- return '<button class="region-atlas-card" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')">'+regionAtlasSwatches(item)+'<b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small><span>查看項目 ↗</span></button>';
+ return '<button class="region-atlas-card region-atlas-photo-card" onclick="regionAtlasSetPage(\\'detail\\',\\''+item.id+'\\')"><div class="region-atlas-poster-photo" style="background-image:url(\\''+photo+'\\')"></div>'+regionAtlasSwatches(item)+'<b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small><span>查看項目 ↗</span></button>';
 }
 function regionAtlasListItem(item){return '<button class="region-atlas-list-item" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')"><span><b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small></span><span>↗</span></button>';}
 function regionAtlasBuildingCards(item){
