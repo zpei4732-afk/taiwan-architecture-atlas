@@ -215,7 +215,7 @@ button:focus-visible{outline-color:#555555}
 .fp-intro{border-bottom:1px solid #eee;padding:14px 0 22px}
 #shape .fp-level{max-width:900px}
 #shape .fp-categories{border-top:0}
-@media(max-width:760px){#color .canvasbox{height:calc(100vh - 125px)}#color .side{top:auto;bottom:16px;right:12px;transform:none;max-height:48%;width:calc(100% - 24px)}#region .mapgrid{grid-template-columns:1fr}#region .side{position:static;border-left:0;border-top:1px solid #eee;padding:18px 0}.fp-category{padding:25px 2px}.fp-category b{font-size:22px}}</style>
+@media(max-width:760px){#color .canvasbox{height:calc(100vh - 125px)}#color .side{top:auto;bottom:16px;right:12px;transform:none;max-height:48%;width:calc(100% - 24px)}#region .mapgrid{grid-template-columns:1fr}#region .side{position:static;border-left:0;border-top:1px solid #eee;padding:18px 0}.fp-category{padding:25px 2px}.fp-category b{font-size:22px}}#region #twmap{touch-action:pan-y;cursor:grab}#region #twmap:active{cursor:grabbing}#region .mapgrid{align-items:start}</style>
 </head>
 <body>
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">FORM &amp; PATTERN</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
@@ -256,11 +256,11 @@ button:focus-visible{outline-color:#555555}
 </section>
 
 <section id="shape" class="view">
-<div class="fp-heading"><div><div class="fp-kicker">TAIWAN ARCHITECTURE ATLAS</div><h1>FORM &amp; PATTERN</h1><div class="fp-subtitle">EXPLORE / VISUAL LANGUAGE</div></div><div class="fp-index">01 — 04</div></div>
+<div class="fp-heading"><div><div class="fp-kicker">TAIWAN ARCHITECTURE ATLAS</div><h1>FORM &amp; PATTERN</h1><div class="fp-subtitle">EXPLORE / VISUAL LANGUAGE</div></div><div class="fp-index">01 / OPENINGS</div></div>
 <div id="fpLevel1" class="fp-level">
 <div class="fp-intro"><span>01 / OPENINGS &amp; FACADES</span><p>以開窗與立面為主，選擇一種形式開始觀察。</p></div>
 <div class="fp-categories">
-<button class="fp-category" onclick="fpOpenCategory('geometry')"><span class="fp-number">01</span><span><b>GEOMETRY</b><small>幾何與立面構成</small><em>開窗、比例、凹凸、分割、立面裝飾</em></span><span class="fp-arrow">↗</span></button>
+<button class="fp-category" onclick="fpOpenCategory('geometry')"><span class="fp-number">01</span><span><b>OPENINGS &amp; FACADES</b><small>開窗與立面構成</small><em>開窗、比例、凹凸、分割、立面裝飾</em></span><span class="fp-arrow">↗</span></button>
 </div>
 </div>
 <div id="fpLevel2" class="fp-level" hidden><div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>/</span><span id="fpCrumbCategory"></span></div><div class="fp-section-title"><div><div class="fp-kicker" id="fpCategoryNumber"></div><h2 id="fpCategoryTitle"></h2><p id="fpCategoryDescription"></p></div><span class="fp-level-mark">LEVEL 02</span></div><div class="fp-subcategories" id="fpSubcategories"></div></div>
@@ -308,7 +308,13 @@ function initNetwork(){
 }
 function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');selected=-1}
 buildPaletteList();
-document.querySelectorAll('.county').forEach(el=>{el.addEventListener('mouseenter',()=>{document.getElementById('countyTitle').textContent=el.dataset.county;document.getElementById('countyText').textContent='點擊行政區，查看該地區的色彩組合。'});el.addEventListener('click',()=>{document.querySelectorAll('.county').forEach(c=>c.style.opacity='1');let name=el.dataset.county;document.getElementById('countyTitle').textContent=name;let idx=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(name))%palettes.length;let top=palettes.slice(idx,idx+3);if(top.length<3)top=top.concat(palettes.slice(0,3-top.length));document.getElementById('countyText').textContent='選取行政區後顯示的色彩組合與案例。以下為介面示意，尚未經實際採集與統計。';document.getElementById('countyPalette').innerHTML=top.map((q,j)=>'<button class="related-palette" onclick="showPalette('+palettes.indexOf(q)+')"><span class="mini-swatches">'+q.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span><b>TOP '+(j+1)+'</b>　'+q.name+'<small>案例示意 · 查看說明 ↗</small></span></button>').join('')+'<p class="notice">Top 3 與案例目前僅為介面示意，並非實際統計排名。</p>'});});
+document.querySelectorAll('.county').forEach(el=>{el.addEventListener('mouseenter',()=>{document.getElementById('countyTitle').textContent=el.dataset.county;document.getElementById('countyText').textContent='點擊行政區，放大並查看 Top 3 色彩組合。';let hi=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(el.dataset.county))%palettes.length;let preview=palettes[hi];document.getElementById('countyPalette').innerHTML='<div class="mini-swatches" style="width:110px;height:28px;margin-top:12px">'+preview.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>';});el.addEventListener('click',()=>{document.querySelectorAll('.county').forEach(c=>c.style.opacity='1');zoomMapToCounty(el);let name=el.dataset.county;document.getElementById('countyTitle').textContent=name;let idx=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(name))%palettes.length;let top=palettes.slice(idx,idx+3);if(top.length<3)top=top.concat(palettes.slice(0,3-top.length));document.getElementById('countyText').textContent='選取行政區後顯示的色彩組合與案例。以下為介面示意，尚未經實際採集與統計。';document.getElementById('countyPalette').innerHTML=top.map((q,j)=>'<button class="related-palette" onclick="showPalette('+palettes.indexOf(q)+')"><span class="mini-swatches">'+q.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span><b>TOP '+(j+1)+'</b>　'+q.name+'<small>案例示意 · 查看說明 ↗</small></span></button>').join('')+'<p class="notice">Top 3 與案例目前僅為介面示意，並非實際統計排名。</p>'});});
+
+const mapSvg=document.getElementById('twmap');
+let mapZoom=1;
+mapSvg.addEventListener('wheel',e=>{e.preventDefault();const vb=mapSvg.viewBox.baseVal;const factor=e.deltaY<0?.88:1.14;const nw=Math.max(150,Math.min(600,vb.width*factor));const nh=nw*760/600;const cx=vb.x+vb.width/2,cy=vb.y+vb.height/2;mapSvg.setAttribute('viewBox',(cx-nw/2)+' '+(cy-nh/2)+' '+nw+' '+nh);mapZoom=600/nw;},{passive:false});
+function zoomMapToCounty(el){const b=el.getBBox();const pad=42;const w=Math.max(100,b.width+pad*2),h=Math.max(120,b.height+pad*2);const cx=b.x+b.width/2,cy=b.y+b.height/2;mapSvg.setAttribute('viewBox',(cx-w/2)+' '+(cy-h/2)+' '+w+' '+h);}
+
 
 const fpData = {
  geometry:{number:"01 / OPENINGS",title:"OPENINGS & FACADES",description:"只觀察開窗形式與立面構成：窗洞數量、位置、比例、排列，以及窗洞與牆面的關係。",items:[["單一開口","置中、左偏、右偏；全開或局部開口。"],["多重開口","雙開、三開、四開以上；寬窄相同或交錯。"],["開口排列","等距、非等距、水平排列、垂直排列。"],["窗洞比例","窗寬、窗高、寬高比，以及窗洞與牆面的比例。"],["立面構成","窗間牆、窗框、外凸裝飾、陽台與立面分割。"]]},
