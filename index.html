@@ -608,7 +608,53 @@ function landingHideDetail(){
   window.landingCurrent=null;
  }
 }
-function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));const target=document.getElementById(id);if(!target)return;target.classList.add('active');const colorViews=['color','palettes','paletteDetail'];document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection();if(id==='shape'){renderShapeCategoryPalettes();fpShowLevel(1);}if(id==='geometry'){fpOpenCategory('geometry');fpShowLevel(2)}}
+let atlasViewHistory=[];
+let atlasLevelHistory=[];
+function atlasOpenViewBase(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ const target=document.getElementById(id);if(!target)return;
+ target.classList.add('active');
+ const colorViews=['color','palettes','paletteDetail'];
+ document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));
+ if(id==='color')setTimeout(initNetwork,50);
+ if(id!=='color')closeSelection();
+ if(id==='shape'){renderShapeCategoryPalettes();fpShowLevel(1,true);}
+ if(id==='geometry'){fpOpenCategory('geometry');fpShowLevel(2,true);}
+}
+function openView(id){
+ const current=document.querySelector('.view.active')?.id;
+ if(current&&current!==id)atlasViewHistory.push(current);
+ atlasOpenViewBase(id);
+ if(id==='shape'||id==='geometry')atlasLevelHistory=[];
+ atlasUpdateNavigation();
+}
+function atlasBack(){
+ const active=document.querySelector('.view.active')?.id;
+ if((active==='shape'||active==='geometry')&&atlasLevelHistory.length){
+  const previous=atlasLevelHistory.pop();fpShowLevel(previous,true);atlasUpdateNavigation();return;
+ }
+ if(active==='paletteDetail'&&fpPaletteReturnContext){returnFromShapePalette();atlasUpdateNavigation();return;}
+ const previous=atlasViewHistory.pop();
+ if(previous){atlasOpenViewBase(previous);if(previous==='shape'||previous==='geometry')atlasLevelHistory=[];}
+ else atlasOpenViewBase('home');
+ atlasUpdateNavigation();
+}
+function atlasGoHome(){atlasViewHistory=[];atlasLevelHistory=[];atlasOpenViewBase('home');atlasUpdateNavigation();}
+function atlasInstallNavigation(){
+ document.querySelectorAll('.view:not(#home)').forEach(view=>{
+  if(view.querySelector('.atlas-back-button'))return;
+  const back=document.createElement('button');back.type='button';back.className='atlas-back-button';back.textContent='← 上一頁';back.addEventListener('click',atlasBack);view.appendChild(back);
+ });
+ if(!document.querySelector('.atlas-home-button')){
+  const home=document.createElement('button');home.type='button';home.className='atlas-home-button';home.textContent='← 回入口';home.addEventListener('click',atlasGoHome);document.body.appendChild(home);
+ }
+ atlasUpdateNavigation();
+}
+function atlasUpdateNavigation(){
+ const active=document.querySelector('.view.active')?.id;
+ document.querySelectorAll('.atlas-back-button').forEach(b=>b.hidden=!active||active==='home');
+ const home=document.querySelector('.atlas-home-button');if(home)home.hidden=!active||active==='home';
+}
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];const returnButton=document.getElementById('paletteReturnShape');if(returnButton)returnButton.hidden=true;window.currentPaletteIndex=i;document.getElementById('buildingCaseName').textContent='台南街屋立面｜示範案例';document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
@@ -1070,6 +1116,8 @@ function openShapeBuildingOnMap(index){
 }
 function fpBackToCategory(){fpShowLevel(2);}
 // FORM & PATTERN 已整合至地區頁的形態視圖。
+
+atlasInstallNavigation();
 </script>
 </body></html>
 
