@@ -89,7 +89,7 @@ main{padding-top:0}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">形狀</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
+<header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">FORM &amp; PATTERN</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
 <section id="home" class="view active"><div class="landing-mark"><span>TAIWAN</span><span>ARCHITECTURE</span><span>ATLAS.</span></div></section>
 
@@ -127,9 +127,19 @@ main{padding-top:0}
 </section>
 
 <section id="shape" class="view">
- <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">形狀語彙</button></div>
- <div class="viewhead"><div><div class="kicker">03 / FACADE TYPOLOGY</div><h2>立面形狀索引</h2></div><p>先以開窗位置與數量分類，之後可再增加窗洞比例、牆面留白、窗間距、陽台與裝飾構件等欄位。</p></div>
- <div class="shapelist" id="shapeList"></div>
+<div class="fp-heading"><div><div class="fp-kicker">TAIWAN ARCHITECTURE ATLAS</div><h1>FORM &amp; PATTERN</h1><div class="fp-subtitle">EXPLORE / VISUAL LANGUAGE</div></div><div class="fp-index">01 — 04</div></div>
+<div id="fpLevel1" class="fp-level">
+<div class="fp-intro"><span>01 / EXPLORE</span><p>選擇觀察維度。分類之間可以交叉，不代表彼此互斥。</p></div>
+<div class="fp-categories">
+<button class="fp-category" onclick="fpOpenCategory('geometry')"><span class="fp-number">01</span><span><b>GEOMETRY</b><small>幾何與立面構成</small><em>開窗、比例、凹凸、分割、立面裝飾</em></span><span class="fp-arrow">↗</span></button>
+<button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">02</span><span><b>TEXTURE</b><small>材質紋理</small><em>石材裂痕、洗石子、水泥肌理、釉面</em></span><span class="fp-arrow">↗</span></button>
+<button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">03</span><span><b>PATTERN</b><small>排列與重複圖樣</small><em>馬賽克、重複、隨機、半隨機排列</em></span><span class="fp-arrow">↗</span></button>
+<button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">04</span><span><b>ORNAMENT</b><small>裝飾與圖騰</small><em>水泥裝飾、浮雕、花磚、雕刻、圖騰</em></span><span class="fp-arrow">↗</span></button>
+</div>
+<div class="fp-attributes"><div><span class="fp-label">VISUAL ATTRIBUTES</span><span class="fp-label">CROSS-CATEGORY TAGS</span></div><div class="fp-tags" id="fpTags"></div><p>規律性是跨分類的分析屬性，不是第五個主分類。</p></div>
+</div>
+<div id="fpLevel2" class="fp-level" hidden><div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>/</span><span id="fpCrumbCategory"></span></div><div class="fp-section-title"><div><div class="fp-kicker" id="fpCategoryNumber"></div><h2 id="fpCategoryTitle"></h2><p id="fpCategoryDescription"></p></div><span class="fp-level-mark">LEVEL 02</span></div><div class="fp-subcategories" id="fpSubcategories"></div></div>
+<div id="fpLevel3" class="fp-level" hidden><div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>/</span><button id="fpBackCategory" onclick="fpBackToCategory()"></button><span>/</span><span id="fpCrumbSubcategory"></span></div><div class="fp-section-title"><div><div class="fp-kicker">VISUAL LANGUAGE / CASE STUDY</div><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 03</span></div><div class="fp-case-layout"><div class="fp-case-visual"><div class="fp-line-placeholder"><span>CASE IMAGE / DETAIL</span><svg viewBox="0 0 600 280"><path d="M45 235V45H555V235Z M45 95H555 M45 185H555 M165 45V235 M315 45V235 M465 45V235 M165 95H315V185H165Z M365 95H465V185H365Z" fill="none" stroke="currentColor" stroke-width="1"/></svg><p>尚未接入實際建築影像</p></div></div><aside class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>MATERIAL / COLOR</span><p>待採集</p></div><div><span>BUILDING / LOCATION</span><p>待建立建築與拍攝位置資料</p></div><div><span>VISUAL ATTRIBUTES</span><div class="fp-tags fp-case-tags" id="fpCaseTags"></div></div></aside></div></div>
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js"></script>
