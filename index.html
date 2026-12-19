@@ -253,13 +253,13 @@ button:focus-visible{outline-color:#555555}
 </section>
 
 <section id="palettes" class="view">
- <div class="subnav"><button class="back" onclick="openView('color')">← 返回色彩關聯</button><button class="active">全部色票</button></div>
+ <div class="subnav"><button class="back" onclick="openView('color')">← 色彩探索</button><button class="active">全部色票</button></div>
  <div class="viewhead"><div><div class="kicker">PALETTE INDEX / 001—008</div><h2>色票索引</h2></div><p>以固定順序瀏覽不同建築色彩組合。選擇一張色票，查看色彩比例、材質與圖樣。</p></div>
  <div class="palette-list" id="paletteList"></div>
 </section>
 
 <section id="paletteDetail" class="view">
- <div class="subnav"><button class="back" onclick="openView('palettes')">← 返回色票索引</button><span class="smallcaps">PALETTE DETAIL</span></div>
+ <div class="subnav"><button class="back" onclick="openView('palettes')">← 返回全部色票</button><button class="back" onclick="openView('color')">← 色彩探索</button><span class="smallcaps">PALETTE DETAIL</span></div>
  <div class="viewhead"><div><div class="kicker" id="detailNo">PALETTE / 001</div><h2 id="detailTitle">色票名稱</h2></div><p id="detailDesc">組合描述</p></div>
  <div class="detail">
   <div class="detailbox"><h3>色彩比例</h3><div class="meta">示範比例：主色、輔色與點綴色在立面上的視覺占比。</div><div class="proportion" id="proportion"></div><div id="ratioLabels" class="meta"></div></div>
@@ -308,7 +308,7 @@ const palettes=[
 const names=['砂岩米','磁磚綠','磚紅','水泥灰','奶油黃','深海藍','純白','墨黑'];
 const hexes=['#B8A48B','#718778','#A95E4B','#888983','#D6C18E','#526B7C','#E9E6DC','#353638'];
 let scene,camera,renderer,raycaster,mouse,balls=[],selected=-1,anim,relationLines=[];
-function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection()}
+function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');const colorViews=['color','palettes','paletteDetail'];document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection()}
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
