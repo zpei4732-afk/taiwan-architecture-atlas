@@ -444,6 +444,24 @@ button:focus-visible{outline-color:#555555}
 @media(max-width:900px){#shape #fpSubcategories{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){#shape #fpSubcategories{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 
+
+/* Unified navigation: previous page at upper-left, entry at lower-left */
+.view{position:relative}
+.atlas-back-button{position:fixed;left:24px;top:82px;z-index:80;border:1px solid #dededb;background:rgba(255,255,255,.94);padding:8px 13px;color:#333;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(8px)}
+.atlas-home-button{position:fixed;left:24px;bottom:22px;z-index:90;border:1px solid #333;background:#fff;padding:10px 15px;color:#222;font:inherit;font-size:12px;cursor:pointer}
+.atlas-back-button:hover,.atlas-home-button:hover{background:#f2f2ef}
+#shape>.subnav,#geometry>.subnav,#region>.subnav,#palettes>.subnav,#paletteDetail>.subnav{display:none}
+#shape .fp-cases-grid,#geometry .fp-cases-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:18px}
+#shape .fp-case-card,#geometry .fp-case-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid #e6e6e2;background:#fff;padding:10px;min-width:0;cursor:pointer}
+.fp-case-card .geo-thumb{height:130px;background:#f4f4f1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fp-case-card .geo-thumb svg{width:100%;height:100%}
+.fp-case-card b{font-size:13px;font-weight:500;margin-top:10px}
+.fp-case-card small{font-size:10px;color:#888;margin-top:4px}
+#shape #fpLevel5 .fp-case-layout,#geometry #fpLevel5 .fp-case-layout{padding-top:12px}
+#paletteReturnShape{margin:12px 24px}
+#paletteReturnShape button{border:0;background:none;text-decoration:underline;cursor:pointer;font:inherit}
+@media(max-width:760px){.atlas-back-button{top:74px;left:12px}.atlas-home-button{left:12px;bottom:12px}#shape .fp-cases-grid,#geometry .fp-cases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -528,9 +546,14 @@ button:focus-visible{outline-color:#555555}
   <div class="fp-section-title"><div><span class="fp-kicker">VISUAL INDEX</span><h2 id="fpLeafGroupTitle"></h2><p id="fpLeafGroupDescription"></p></div><span class="fp-level-mark">LEVEL 03 / VARIATIONS</span></div>
   <div id="fpLeafGrid" class="fp-subcategories fp-leaf-grid"></div>
  </div>
+
  <div id="fpLevel4" class="fp-level" hidden>
+  <div class="fp-section-title"><div><span class="fp-kicker">CASE INDEX</span><h2 id="fpCasesTitle"></h2><p id="fpCasesDescription"></p></div><span class="fp-level-mark">LEVEL 04 / CASES</span></div>
+  <div id="fpCasesGrid" class="fp-subcategories fp-cases-grid"></div>
+ </div>
+ <div id="fpLevel5" class="fp-level" hidden>
   <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackCategory" onclick="fpOpenSubcategory(window.fpCurrentSubcategoryIndex)"></button><span>／</span><span id="fpCrumbSubcategory"></span></div>
-  <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 04 / DETAIL</span></div>
+  <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 05 / DETAIL</span></div>
   <div class="fp-case-layout"><div class="fp-case-visual" id="fpCaseVisual"><div class="geo-version"><span class="smallcaps">01 / LINE DRAWING</span><svg viewBox="0 0 600 320" aria-label="建築立面線稿"><g fill="none" stroke="#333" stroke-width="3"><path d="M70 270V72L300 28 530 72V270Z M70 92H530 M300 28V270 M110 120h125v150H110z M365 120h125v150H365z M110 120h125 M365 120h125 M70 270h460"/><path d="M130 140v110m85-110v110M385 140v110m85-110v110"/></g></svg></div><div class="geo-version"><span class="smallcaps">02 / MATERIAL STUDY</span><div class="geo-material-swatch"></div><p class="meta">材質版本示意：以表面肌理與接縫呈現同一立面構成。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p id="fpCaseLocationMaterial">地區與材質資訊待實際案例資料補入。</p></div><div class="fp-case-palettes"><span>RELATED PALETTES / 色彩關聯</span><div id="fpCasePalettes" class="fp-related-palettes"></div><p class="meta">色票關聯為視覺分類示意；點選色票可查看完整色彩比例、材質與建築案例。</p></div><div class="fp-building-links"><span>RELATED BUILDINGS / DEMO</span><div id="fpBuildingLinks"></div><p class="demo-note">以下建築與統計皆為互動示範資料，並非實地調查結果。</p></div></div></div>
  </div>
 </section>
