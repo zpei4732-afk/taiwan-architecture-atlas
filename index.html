@@ -1122,9 +1122,9 @@ function regionAtlasPhotoFor(item,index=0){
 function regionAtlasCard(item,index=0){
  const photo=regionAtlasPhotoFor(item,index);
  if(regionAtlasState.category==="color"){
-  return '<button class="region-atlas-card region-atlas-poster" onclick="regionAtlasSetPage(\\'detail\\',\\''+item.id+'\\')"><div class="region-atlas-poster-photo" style="background-image:url(\\''+photo+'\\')"></div><div class="region-atlas-poster-palette">'+(item.colors||[]).map(c=>'<i style="background:'+c+'"></i>').join("")+'</div><b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.material||"建築表面材質示意")+'</small><span>查看色彩項目 ↗</span></button>';
+  return '<button class="region-atlas-card region-atlas-poster" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')"><div class="region-atlas-poster-photo" style="background-image:url(\''+photo+'\')"></div><div class="region-atlas-poster-palette">'+(item.colors||[]).map(c=>'<i style="background:'+c+'"></i>').join("")+'</div><b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.material||"建築表面材質示意")+'</small><span>查看色彩項目 ↗</span></button>';
  }
- return '<button class="region-atlas-card region-atlas-photo-card" onclick="regionAtlasSetPage(\\'detail\\',\\''+item.id+'\\')"><div class="region-atlas-poster-photo" style="background-image:url(\\''+photo+'\\')"></div>'+regionAtlasSwatches(item)+'<b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small><span>查看項目 ↗</span></button>';
+ return '<button class="region-atlas-card region-atlas-photo-card" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')"><div class="region-atlas-poster-photo" style="background-image:url(\''+photo+'\')"></div>'+regionAtlasSwatches(item)+'<b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small><span>查看項目 ↗</span></button>';
 }
 function regionAtlasListItem(item){return '<button class="region-atlas-list-item" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')"><span><b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small></span><span>↗</span></button>';}
 function regionAtlasBuildingCards(item){
