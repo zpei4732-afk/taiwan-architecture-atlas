@@ -137,6 +137,62 @@ html,body{background:#fff}.top{background:rgba(255,255,255,.96);border-bottom:1p
 .fp-section-title{gap:10px}.fp-section-title h2{font-size:32px}
 .fp-case-layout{grid-template-columns:1fr;gap:20px}.fp-case-visual{min-height:230px}
 }
+
+/* Global visual simplification: white canvas, neutral lines, no warm paper tone */
+:root{
+  --bg:#ffffff;
+  --paper:#ffffff;
+  --ink:#222222;
+  --muted:#777777;
+  --line:#e6e6e6;
+  --red:#333333;
+}
+html,body,main,.view,.entry,.side,.palette-card,.detailbox,.mapwrap,.shapeitem{
+  background:#ffffff;
+}
+.top{
+  background:rgba(255,255,255,.98);
+  border-bottom:1px solid #eeeeee;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.entry,.palette-card,.detailbox,.side,.mapwrap,.shapeitem{
+  border-color:#eeeeee;
+  box-shadow:none;
+}
+.entry:hover,.palette-card:hover{
+  transform:none;
+  border-color:#999999;
+}
+#color .canvasbox{
+  background:#ffffff;
+  border:0;
+}
+#color .side{
+  background:#ffffff;
+  border:1px solid #e8e8e8;
+  box-shadow:none;
+}
+#color .canvasnote{color:#888888}
+.county{stroke:#ffffff}
+.county:hover{stroke:#555555}
+.subnav button,.pill,.fp-tag{
+  border-color:#e5e5e5;
+  box-shadow:none;
+}
+.subnav button.active,.pill.active,.fp-tag.active{
+  background:#222222;
+  color:#ffffff;
+  border-color:#222222;
+}
+.fp-category,.fp-subcategory,.fp-case-visual{
+  background:#ffffff;
+  border-color:#e8e8e8;
+}
+.fp-subcategory:hover{background:#ffffff}
+.fp-category:hover{padding-left:8px}
+button:focus-visible{outline-color:#555555}
+
 </style>
 </head>
 <body>
