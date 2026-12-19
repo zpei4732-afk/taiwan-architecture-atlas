@@ -748,7 +748,7 @@ function initNetwork(){
   selected=i;
   const relatedSet=new Set(relatedIndices(i));
   balls.forEach((b,j)=>{
-   b.scale.setScalar(j===i?2.8:(relatedSet.has(j)?.88:.38));
+   b.scale.setScalar(j===i?2.15:(relatedSet.has(j)?.9:.34));
    b.material.opacity=j===i?1:(relatedSet.has(j)?.92:.12);
    b.material.transparent=true;
   });
@@ -760,13 +760,14 @@ function initNetwork(){
   document.getElementById('selection').innerHTML=
    '<p>所有關聯都由主色直接向外連結。以奶油黃與墨黑為共同基礎，延伸出「黃・紅・黑」與「黃・黑・灰」兩組；其他無關顏色會縮小並淡出。</p>'+
    '<div class="smallcaps" style="margin:18px 0 8px">RELATED COLORS / 關聯顏色</div>'+
-   related.map(j=>'<button class="related-palette" onclick="window.selectAtlasColor('+j+')"><span class="mini-swatches"><i style="background:'+hexes[j]+'"></i></span><span>'+names[j]+'　<small>'+hexes[j]+' ↗</small></span></button>').join('')+
+   related.map(j=>'<button class="related-palette" onclick="window.selectAtlasRelatedColor('+i+','+j+')"><span class="mini-swatches"><i style="background:'+hexes[j]+'"></i></span><span>'+names[j]+'　<small>'+hexes[j]+' ↗</small></span></button>').join('')+
    '<div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS / 組合分支</div>'+
    combinations.map(x=>'<button class="related-palette" onclick="showPalette('+x.index+')"><span class="mini-swatches">'+x.p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+x.p.name+' <small>↗</small></span></button>').join('')+
    '<div class="notice">顏色關係與色票目前為示範資料。</div>';
   drawRelations();
  }
  window.selectAtlasColor=selectNode;
+ window.selectAtlasRelatedColor=(mainIndex,relatedIndex)=>{const a=hexes[mainIndex],b=hexes[relatedIndex];const match=palettes.findIndex(p=>p.colors.includes(a)&&p.colors.includes(b));if(match>=0)showPalette(match);else selectNode(relatedIndex);};
  canvas.addEventListener('pointerdown',e=>{
   pointerStart={x:e.clientX,y:e.clientY};dragging=false;lastX=e.clientX;lastY=e.clientY;
  });
@@ -791,11 +792,16 @@ function initNetwork(){
  canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
  function tick(t){
   anim=requestAnimationFrame(tick);
+  const activeRelated=selected>=0?relatedIndices(selected):[];
   balls.forEach((b,i)=>{
    const [x,y,z]=b.userData.base;
-   const tx=selected===i?0:x+Math.cos(t*.00022+i*1.3)*.22;
-   const ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;
-   b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;
+   let tx=x+Math.cos(t*.00022+i*1.3)*.22,ty=y+Math.sin(t*.0003+i*1.7)*.22;
+   if(selected===i){tx=0;ty=0;}
+   else if(activeRelated.includes(i)){
+    const slot=activeRelated.indexOf(i),angle=(-Math.PI/2)+(Math.PI*2*slot/activeRelated.length);
+    const radius=3.55;tx=Math.cos(angle)*radius;ty=Math.sin(angle)*radius;
+   }
+   b.position.x+=(tx-b.position.x)*.055;b.position.y+=(ty-b.position.y)*.055;b.position.z+=(z-b.position.z)*.055;
   });
   if(selected!==-1)updateRelationLines();
   renderer.render(scene,camera);
@@ -825,7 +831,7 @@ function positionSelectionPanel(i){
   panel.style.bottom='auto';
  });
 }
-function closeSelection(){const p=document.getElementById('selectionPanel');if(p){p.classList.remove('visible');p.classList.remove('panel-left','panel-right');p.style.left='';p.style.right='';p.style.top='';p.style.bottom='';}relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
+function closeSelection(){const p=document.getElementById('selectionPanel');if(p){p.classList.remove('visible');p.classList.remove('panel-left','panel-right');p.style.left='';p.style.right='';p.style.top='';p.style.bottom='';}relationLines.forEach(o=>{if(scene)scene.remove(o);o.geometry?.dispose();o.material?.dispose()});relationLines=[];selected=-1;balls.forEach(b=>{b.scale.setScalar(1);b.material.opacity=1;b.material.transparent=false;});}
 buildPaletteList();
 
 const mapSvg=document.getElementById('twmap');
@@ -1310,9 +1316,16 @@ function atlasShowRelatedBuildingPins(buildings){
   const circle=document.createElementNS(ns,"circle");circle.setAttribute("r","7");circle.setAttribute("fill","#222");circle.setAttribute("stroke","#fff");circle.setAttribute("stroke-width","2");
   const label=document.createElementNS(ns,"text");label.setAttribute("x","10");label.setAttribute("y","-9");label.setAttribute("font-size","10");label.setAttribute("fill","#222");label.textContent=String(i+1);
   const title=document.createElementNS(ns,"title");title.textContent=b[0]+"｜"+b[1];
+  pin.style.cursor="pointer";pin.addEventListener("mouseenter",()=>atlasShowBuildingHover(b,i));pin.addEventListener("focus",()=>atlasShowBuildingHover(b,i));pin.setAttribute("tabindex","0");pin.setAttribute("role","button");pin.setAttribute("aria-label",b[0]+"，"+b[1]+"，"+b[2]);
   pin.append(circle,label,title);g.appendChild(pin);
  });
  svg.appendChild(g);
+}
+function atlasShowBuildingHover(building,index){
+ const title=document.getElementById('countyTitle'),desc=document.getElementById('countyText'),info=document.getElementById('countyPalette');
+ if(title)title.textContent=building[0];
+ if(desc)desc.textContent='建物資料｜'+building[1]+'｜'+building[2];
+ if(info)info.innerHTML='<div class="smallcaps">BUILDING RECORD / DEMO '+String(index+1).padStart(2,'0')+'</div><h4 style="margin:10px 0 6px">'+building[0]+'</h4><p class="meta">所在地：'+building[1]+'</p><p class="meta">觀察項目：'+building[2]+'</p><p class="demo-note">此為示範建物資料，名稱與分類尚待實地資料核實。</p>';
 }
 function showRelatedBuildingsOnMap(){
  fpBuildingReturnContext={category:fpCategory,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
