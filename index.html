@@ -434,6 +434,16 @@ button:focus-visible{outline-color:#555555}
 @media(max-width:900px){#shape .fp-subcategories.fp-leaf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){#shape .fp-subcategories.fp-leaf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#shape .fp-leaf-card{min-height:135px;padding:8px}#shape .fp-leaf-card .geo-thumb{height:76px}}
 
+
+#shape #fpSubcategories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:16px}
+#shape #fpSubcategories>.fp-subcategory{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:150px;padding:10px;border:1px solid #e8e8e8}
+#shape #fpSubcategories>.fp-subcategory .geo-thumb{height:88px;background:#f5f5f3;display:flex;align-items:center;justify-content:center}
+#shape #fpSubcategories>.fp-subcategory .geo-thumb svg{width:100%;height:100%}
+#shape #fpSubcategories>.fp-subcategory .geo-caption{display:flex;justify-content:space-between;gap:8px;padding-top:8px}
+#shape #fpSubcategories>.fp-subcategory small{font-size:10px;line-height:1.45;color:#888}
+@media(max-width:900px){#shape #fpSubcategories{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#shape #fpSubcategories{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+
 </style>
 </head>
 <body>
@@ -514,12 +524,12 @@ button:focus-visible{outline-color:#555555}
   <div id="fpFrequency" class="fp-frequency"></div><div id="fpSubcategories" class="fp-subcategories"></div>
  </div>
  <div id="fpLevel3" class="fp-level" hidden>
-  <div class="fp-breadcrumb"><button onclick="fpBackToCategory()">FORM &amp; PATTERN</button><span>／</span><button id="fpBackToSubcategory" onclick="fpOpenCategory(fpCategory)"></button><span>／</span><span id="fpCrumbLeafGroup"></span></div>
+  <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackToSubcategory" onclick="fpShowLevel(2)"></button><span>／</span><span id="fpCrumbLeafGroup"></span></div>
   <div class="fp-section-title"><div><span class="fp-kicker">VISUAL INDEX</span><h2 id="fpLeafGroupTitle"></h2><p id="fpLeafGroupDescription"></p></div><span class="fp-level-mark">LEVEL 03 / VARIATIONS</span></div>
   <div id="fpLeafGrid" class="fp-subcategories fp-leaf-grid"></div>
  </div>
  <div id="fpLevel4" class="fp-level" hidden>
-  <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackCategory" onclick="fpBackToCategory()"></button><span>／</span><span id="fpCrumbSubcategory"></span></div>
+  <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackCategory" onclick="fpOpenSubcategory(window.fpCurrentSubcategoryIndex)"></button><span>／</span><span id="fpCrumbSubcategory"></span></div>
   <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 04 / DETAIL</span></div>
   <div class="fp-case-layout"><div class="fp-case-visual" id="fpCaseVisual"><div class="geo-version"><span class="smallcaps">01 / LINE DRAWING</span><svg viewBox="0 0 600 320" aria-label="建築立面線稿"><g fill="none" stroke="#333" stroke-width="3"><path d="M70 270V72L300 28 530 72V270Z M70 92H530 M300 28V270 M110 120h125v150H110z M365 120h125v150H365z M110 120h125 M365 120h125 M70 270h460"/><path d="M130 140v110m85-110v110M385 140v110m85-110v110"/></g></svg></div><div class="geo-version"><span class="smallcaps">02 / MATERIAL STUDY</span><div class="geo-material-swatch"></div><p class="meta">材質版本示意：以表面肌理與接縫呈現同一立面構成。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p id="fpCaseLocationMaterial">地區與材質資訊待實際案例資料補入。</p></div><div class="fp-case-palettes"><span>RELATED PALETTES / 色彩關聯</span><div id="fpCasePalettes" class="fp-related-palettes"></div><p class="meta">色票關聯為視覺分類示意；點選色票可查看完整色彩比例、材質與建築案例。</p></div><div class="fp-building-links"><span>RELATED BUILDINGS / DEMO</span><div id="fpBuildingLinks"></div><p class="demo-note">以下建築與統計皆為互動示範資料，並非實地調查結果。</p></div></div></div>
  </div>
@@ -906,6 +916,7 @@ function returnFromShapePalette(){
 }
 
 const fpLeafData={
+ geometry:[ [["代表建築案例","開口形式與立面構成的線稿／材質示意。"]], [["代表建築案例","開口形式與立面構成的線稿／材質示意。"]], [["代表建築案例","開口形式與立面構成的線稿／材質示意。"]], [["代表建築案例","開口形式與立面構成的線稿／材質示意。"]], [["代表建築案例","開口形式與立面構成的線稿／材質示意。"]] ],
  texture:[
   [["天然裂痕","裂紋、斷面與風化痕跡。"],["網狀龜裂","表面細裂紋交錯形成的網狀肌理。"],["剝落缺損","表層剝落後露出的底層與邊界。"]],
   [["粗顆粒洗石子","骨材尺寸、密度與分布。"],["細顆粒洗石子","細密骨材形成的均勻表面。"],["混合骨材","不同粒徑與顏色的顆粒混合。"]],
@@ -948,7 +959,7 @@ function fpOpenCategory(key){
 }
 function fpOpenSubcategory(i){
  window.fpCurrentSubcategoryIndex=i;const d=fpData[fpCategory],item=d.items[i],leaves=(fpLeafData[fpCategory]||[])[i]||[];
- document.getElementById("fpBackToSubcategory").textContent=d.title;
+ document.getElementById("fpBackToSubcategory").textContent=item[0];
  document.getElementById("fpLeafGroupTitle").textContent=item[0];
  document.getElementById("fpLeafGroupDescription").textContent=item[1];
  document.getElementById("fpCrumbLeafGroup").textContent=item[0];
