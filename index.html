@@ -934,7 +934,7 @@ function mapDrawLeader(el=mapSelected||mapHover){
 // Whole-main-island outline acts as one regional unit, parallel to county selection.
 const mainlandOutline=document.getElementById("mainlandOutline");
 if(mainlandOutline){
- mainlandOutline.style.cursor="pointer";
+ mainlandOutline.style.cursor="pointer";mainlandOutline.style.pointerEvents="stroke";
  mainlandOutline.addEventListener("mouseenter",()=>{
   if(mapSelected)return;
   document.getElementById("countyTitle").textContent="台灣本島";
