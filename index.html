@@ -495,6 +495,12 @@ button:focus-visible{outline-color:#555555}
 .geometry-region-row{display:grid;grid-template-columns:42px 38px 1fr;align-items:center;gap:8px;font-size:11px;margin:11px 0;color:#666}
 .geometry-region-row i{height:3px;background:#eee;display:block}.geometry-region-row i b{height:3px;background:#777;display:block}
 @media(max-width:760px){#geometry #fpLevel3,#geometry #fpLevel4{padding-right:0}.geometry-hover-stats{position:static;width:auto;min-height:0;margin-top:24px}}
+
+#geometry #fpSubcategories{display:grid;grid-template-columns:repeat(2,minmax(220px,320px));justify-content:center;gap:28px}
+#geometry .fp-section-title #fpCategoryTitle:empty{display:none}
+#geometry .fp-section-title:has(#fpCategoryTitle:empty){min-height:0}
+.geometry-visual-tabs{display:flex;gap:8px;margin-bottom:16px}.geometry-visual-tabs button{border:1px solid #ddd;background:transparent;padding:8px 14px;font:inherit;cursor:pointer}.geometry-visual-tabs button.active{background:#222;color:#fff;border-color:#222}.geometry-photo-placeholder{min-height:300px;background:#f1f0ec;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#777;gap:12px}.geometry-photo-placeholder p{margin:0;color:#333}.geometry-photo-placeholder small{font-size:11px}
+@media(max-width:700px){#geometry #fpSubcategories{grid-template-columns:1fr;justify-items:center}}
 </style>
 </head>
 <body>
@@ -585,10 +591,16 @@ button:focus-visible{outline-color:#555555}
   <div id="fpCasesGrid" class="fp-subcategories fp-cases-grid"></div>
  </div>
  <div id="fpLevel5" class="fp-level" hidden>
+  <div class="fp-section-title"><div><span class="fp-kicker">TYPE INDEX</span><h2 id="fpGeometryVariantsTitle"></h2><p id="fpGeometryVariantsDescription"></p></div><span class="fp-level-mark">LEVEL 05 / TYPES</span></div>
+  <div id="fpGeometryVariantsGrid" class="fp-subcategories fp-cases-grid"></div>
+ </div>
+ <div id="fpLevel6" class="fp-level" hidden>
+ <div id="fpLevel6" class="fp-level" hidden>
   <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackCategory" onclick="fpOpenSubcategory(window.fpCurrentSubcategoryIndex)"></button><span>／</span><span id="fpCrumbSubcategory"></span></div>
-  <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 05 / DETAIL</span></div>
+  <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 06 / DETAIL</span></div>
   <div class="fp-case-layout"><div class="fp-case-visual" id="fpCaseVisual"><div class="geo-version"><span class="smallcaps">01 / LINE DRAWING</span><svg viewBox="0 0 600 320" aria-label="建築立面線稿"><g fill="none" stroke="#333" stroke-width="3"><path d="M70 270V72L300 28 530 72V270Z M70 92H530 M300 28V270 M110 120h125v150H110z M365 120h125v150H365z M110 120h125 M365 120h125 M70 270h460"/><path d="M130 140v110m85-110v110M385 140v110m85-110v110"/></g></svg></div><div class="geo-version"><span class="smallcaps">02 / MATERIAL STUDY</span><div class="geo-material-swatch"></div><p class="meta">材質版本示意：以表面肌理與接縫呈現同一立面構成。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p id="fpCaseLocationMaterial">地區與材質資訊待實際案例資料補入。</p></div><div class="fp-case-palettes"><span>RELATED PALETTES / 色彩關聯</span><div id="fpCasePalettes" class="fp-related-palettes"></div><p class="meta">色票關聯為視覺分類示意；點選色票可查看完整色彩比例、材質與建築案例。</p></div><div class="fp-building-links"><span>RELATED BUILDINGS / DEMO</span><div id="fpBuildingLinks"></div><p class="demo-note">以下建築與統計皆為互動示範資料，並非實地調查結果。</p></div></div></div>
  </div>
+
 </section>
 <section id="geometry" class="view"><div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">GEOMETRY</button></div><div class="fp-heading"><div><div class="fp-kicker">04 / GEOMETRY INDEX</div><h1>Geometry</h1><div class="fp-subtitle">OPENINGS / PROPORTION / FACADE / MASSING</div></div><div class="fp-index">01 — 05</div></div><div id="geometryLevels"></div></section>
 
@@ -967,7 +979,7 @@ function fpCategoryThumb(key,i){
  const art=key==="texture"?textureArts[i%5]:(key==="pattern"?patternArts[i%5]:ornamentArts[i%5]);
  return '<svg viewBox="0 0 180 90" aria-hidden="true"><rect x="6" y="5" width="168" height="80" fill="#f3f3f0"/>'+art+'</svg>';
 }
-function mountGeometryLevels(){const host=document.getElementById(fpCategory==="geometry"?"geometryLevels":"shape");["fpLevel2","fpLevel3","fpLevel4","fpLevel5"].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==host)host.appendChild(el);});}
+function mountGeometryLevels(){const host=document.getElementById(fpCategory==="geometry"?"geometryLevels":"shape");["fpLevel2","fpLevel3","fpLevel4","fpLevel5","fpLevel6"].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==host)host.appendChild(el);});}
 let fpCategory = "geometry";
 mountGeometryLevels();
 let regionMode='color';
@@ -995,13 +1007,13 @@ function fpRenderTags(){
 function fpToggleTag(el){el.classList.toggle("active");}
 
 function fpCurrentLevel(){
- for(let n=5;n>=1;n--){const el=document.getElementById("fpLevel"+n);if(el&&!el.hidden)return n;}
+ for(let n=6;n>=1;n--){const el=document.getElementById("fpLevel"+n);if(el&&!el.hidden)return n;}
  return 1;
 }
 function fpShowLevel(n,fromBack=false){
  const current=fpCurrentLevel();
  if(!fromBack&&current!==n)atlasLevelHistory.push(current);
- [1,2,3,4,5].forEach(level=>{const el=document.getElementById("fpLevel"+level);if(el)el.hidden=level!==n;});
+ [1,2,3,4,5,6].forEach(level=>{const el=document.getElementById("fpLevel"+level);if(el)el.hidden=level!==n;});
  const activeGeometry=document.getElementById("geometry").classList.contains("active");
  const root=document.getElementById(activeGeometry?"geometry":"shape");
  const heading=root?root.querySelector(".fp-heading"):null;
@@ -1029,15 +1041,15 @@ const fpPaletteRelations={
 };
 const fpLeafPaletteRelations={
  texture:[
-  [[1],[0],[1,5]],[[0],[1],[0,2]],[[1,5],[0],[3]],[[3],[0,3],[1]],[[0,2],[5],[4]]
+  [[1],[0],[5]],[[0],[1],[2]],[[5],[0],[3]],[[3],[0],[1]],[[2],[5],[4]]
  ],
  pattern:[
-  [[0,4],[3,4],[2],[5]],[[0],[3],[4]],[[2],[0,2],[5]],[[0,4],[3],[2]],[[5],[3],[0]]
+  [[0],[4],[3],[2],[5]],[[0],[3],[4]],[[2],[0],[5]],[[0],[3],[2]],[[5],[3],[0]]
  ],
  ornament:[
-  [[2],[2,5],[3]],[[2,3],[3],[2]],[[0,3],[2],[4]],[[2],[3],[5]],[[2,5],[3],[0]]
+  [[2],[5],[3]],[[2],[3],[5]],[[0],[3],[4]],[[2],[3],[5]],[[2],[3],[0]]
  ]
-};
+}
 function fpLeafPaletteChips(key,parent,leafIndex){
  const ids=fpLeafPaletteRelations[key]?.[parent]?.[leafIndex]||[];
  return ids.map(i=>{const p=palettes[i];return '<button class="palette-chip" onclick="showShapePalette('+i+')" aria-label="開啟色票 '+p.id+'"><span class="chip-swatches">'+p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+p.id+'</span></button>';}).join('');
@@ -1081,7 +1093,7 @@ const fpLeafData={
   [["塗料刷痕","塗刷方向與重疊痕跡。"],["金屬氧化","金屬表面氧化與色澤變化。"],["玻璃反射","玻璃表面的反射與透光特徵。"]]
  ],
  pattern:[
-  [["方形馬賽克","小方形單元等距拼接。"],["不規則馬賽克","不同尺寸單元自由拼接。"],["跳色馬賽克","以局部異色單元形成節奏。"],["漸層馬賽克","色彩由深至淺逐步轉換。"]],
+  [["方形馬賽克・苔綠組合","小方形單元等距拼接；苔綠、砂岩與磚紅色票。"],["方形馬賽克・深海藍組合","相同方形單元，改以深海藍、砂岩與白色組合。"],["不規則馬賽克","不同尺寸單元自由拼接。"],["跳色馬賽克","以局部異色單元形成節奏。"],["漸層馬賽克","色彩由深至淺逐步轉換。"]],
   [["等距排列","相同單元以固定間距重複。"],["交錯排列","相鄰列錯位形成連續節奏。"],["連續模組","模組邊界彼此銜接延展。"]],
   [["散點排列","單元分散、不形成固定網格。"],["混合尺寸","不同尺寸單元交錯出現。"],["密度變化","局部疏密不同的排列。"]],
   [["局部規則","局部單元規則、整體有所變化。"],["錯位重複","重複單元以偏移方式排列。"],["混合節奏","多種排列規則交替出現。"]],
@@ -1216,7 +1228,7 @@ function fpOpenCategory(key){
  if(key==="geometry"){
   const items=geometryHierarchy;
   document.getElementById("fpCategoryNumber").textContent="04 / GEOMETRY INDEX";
-  document.getElementById("fpCategoryTitle").textContent="Geometry";
+  document.getElementById("fpCategoryTitle").textContent="";
   document.getElementById("fpCategoryDescription").textContent="OPENINGS / PROPORTION / FACADE / MASSING";
   document.getElementById("fpFrequency").innerHTML="";
   document.getElementById("fpSubcategories").innerHTML=items.map((item,i)=>'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryTypeThumb(i)+'</div><span class="geo-caption"><b>'+item.name+'</b><span>↗</span></span><small>'+item.desc+'</small></button>').join("");
@@ -1348,5 +1360,106 @@ function fpAttachGeometryStats(levelId,items){
  cards.forEach((card,i)=>{card.addEventListener("mouseenter",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));card.addEventListener("focus",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));});
  if(items.length)show(items[0],0);
 }
+
+/* Geometry's final hierarchy: category -> group -> type family -> concrete type -> detail. */
+const geometryVariantSets={
+ "單一開口":[
+  {name:"置中方窗",desc:"單一方形窗洞置於立面中央。"},
+  {name:"偏心矩形窗",desc:"矩形窗洞偏向立面一側。"},
+  {name:"橫向長窗",desc:"寬度明顯大於高度的單一窗洞。"}
+ ],
+ "多重開口":[
+  {name:"雙窗等距排列",desc:"兩個相同窗洞以固定間距並列。"},
+  {name:"雙窗高低錯置",desc:"兩個窗洞在高度上錯位排列。"},
+  {name:"三窗連續排列",desc:"三個窗洞以相近間距連續排列。"}
+ ],
+ "外凸":[
+  {name:"外凸窗框",desc:"窗框突出於主要立面基準面。"},
+  {name:"外凸窗台",desc:"窗台形成明顯向外延伸的水平構件。"}
+ ],
+ "陽台":[
+  {name:"連續陽台・水平欄杆",desc:"陽台沿多個開間連續，欄杆以水平線條構成。"},
+  {name:"連續陽台・垂直欄杆",desc:"連續陽台搭配垂直分割欄杆。"},
+  {name:"局部陽台・退縮配置",desc:"陽台只出現在部分開間並向內退縮。"}
+ ],
+ "立面":[
+  {name:"水平帶狀分割",desc:"水平樓板線或裝飾帶主導立面。"},
+  {name:"垂直框架分割",desc:"垂直框架形成主要立面節奏。"},
+  {name:"網格框架立面",desc:"水平與垂直構件共同形成網格。"}
+ ],
+ "連續窗洞":[
+  {name:"連續窗洞・等距單窗",desc:"相同窗洞以固定間距重複排列。"},
+  {name:"連續窗洞・相連窗框",desc:"相鄰窗洞以連續窗框或窗台連接。"},
+  {name:"連續窗洞・水平長窗帶",desc:"多個開口視覺上整合成水平長窗帶。"},
+  {name:"連續窗洞・柱間分格",desc:"窗洞沿結構柱間重複，形成規律分格。"},
+  {name:"連續窗洞・轉角延續",desc:"窗洞排列延伸至建築轉角。"}
+ ]
+};
+let geometryVariantIndex=0;
+function fpOpenGeometryType(i){
+ geometryTypeIndex=i;
+ const group=geometryHierarchy[geometryGroupIndex].groups[i];
+ const variants=geometryVariantSets[group.name]||group.types.map(t=>({name:t[0],desc:t[1]}));
+ document.getElementById("fpGeometryVariantsTitle").textContent=group.name;
+ document.getElementById("fpGeometryVariantsDescription").textContent="選擇一種具體形式，進入建物詳細頁。";
+ document.getElementById("fpGeometryVariantsGrid").innerHTML=variants.map((v,j)=>'<button class="fp-case-card" onclick="fpOpenGeometryVariant('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+v.name+'</b><small>'+v.desc+'</small></button>').join("");
+ fpShowLevel(5);
+ fpAttachGeometryStats("fpLevel5",variants.map(v=>({name:v.name})));
+}
+function fpOpenGeometryVariant(i){
+ geometryVariantIndex=i;
+ const group=geometryHierarchy[geometryGroupIndex].groups[geometryTypeIndex];
+ const variants=geometryVariantSets[group.name]||group.types.map(t=>({name:t[0],desc:t[1]}));
+ const variant=variants[i];
+ window.fpCurrentGeometryVariant=variant;
+ fpOpenCase(i);
+}
+function fpOpenCase(i){
+ window.fpCurrentCaseIndex=i;
+ let title,desc;
+ if(fpCategory==="geometry"){
+  const v=window.fpCurrentGeometryVariant||{name:"形式示意",desc:"幾何形式資料待補。"};
+  title=v.name;desc=v.desc;
+ }else{
+  const leaf=fpLeafData[fpCategory][window.fpCurrentSubcategoryIndex][i];
+  title=leaf[0];desc=leaf[1];window.fpCurrentLeafIndex=i;
+ }
+ document.getElementById("fpCrumbSubcategory").textContent=title;
+ document.getElementById("fpBackCategory").textContent=title;
+ document.getElementById("fpCaseTitle").textContent=title;
+ document.getElementById("fpCaseDescription").textContent=desc;
+ document.getElementById("fpCaseObservation").textContent=desc;
+ const paletteArea=document.getElementById("fpCasePalettes");
+ if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpLeafPaletteChips(fpCategory,window.fpCurrentSubcategoryIndex,i);
+ fpRenderCaseVisual();
+ document.getElementById("fpCaseTags").innerHTML="";
+ document.getElementById("fpCaseLocationMaterial").textContent="對應建物資料需持續採集；目前僅有示範資料。";
+ const buildings=fpDemoBuildings[fpCategory]||[];
+ document.getElementById("fpBuildingLinks").innerHTML='<button class="fp-building-link" onclick="showRelatedBuildingsOnMap()"><span><b>查看更多建物</b><small>'+buildings.length+' 筆示範關聯資料</small></span><span>地圖查看 ↗</span></button>';
+ fpShowLevel(6);
+}
+function fpRenderCaseVisual(){
+ const el=document.getElementById("fpCaseVisual");if(!el)return;
+ if(fpCategory==="geometry"){
+  const v=window.fpCurrentGeometryVariant||{name:"形式示意",desc:""};
+  const line='<svg viewBox="0 0 600 320" role="img" aria-label="'+v.name+'立面線稿"><g fill="none" stroke="#333" stroke-width="3"><path d="M55 270V65H545V270Z M55 270H545 M55 95H545"/><path d="M95 115h410v135H95z M95 115v135m410-135v135"/></g></svg>';
+  const material='<svg viewBox="0 0 600 320" role="img" aria-label="材質示意"><rect x="55" y="45" width="490" height="230" fill="#d8d5cc"/><path d="M55 105H545M55 165H545M55 225H545" stroke="#aaa69e" stroke-width="4"/><rect x="95" y="95" width="410" height="145" fill="#9baba4" stroke="#555" stroke-width="3"/></svg>';
+  el.innerHTML='<div class="geometry-visual-tabs"><button class="active" onclick="fpSetGeometryVisual(0)">線稿</button><button onclick="fpSetGeometryVisual(1)">材質版本</button><button onclick="fpSetGeometryVisual(2)">照片</button></div><div class="geo-version" id="geometryVisualStage"><span class="smallcaps">01 / LINE DRAWING</span>'+line+'</div>';
+  el.dataset.line=line;el.dataset.material=material;el.dataset.photo='<div class="geometry-photo-placeholder"><span class="smallcaps">03 / PHOTOGRAPH</span><p>此類型尚無實際建物照片。</p><small>待補入經確認的案例照片與來源。</small></div>';
+  return;
+ }
+ if(fpCategory==="texture"){el.innerHTML='<div class="geo-version"><span class="smallcaps">SURFACE / TEXTURE</span><div class="geo-material-swatch"></div><p class="meta">表面顆粒、裂痕與光澤的觀察示意。</p></div>';return;}
+ if(fpCategory==="pattern"){el.innerHTML='<div class="geo-version"><span class="smallcaps">REPETITION / PATTERN</span><svg viewBox="0 0 600 320"><g fill="none" stroke="#777" stroke-width="3">'+Array.from({length:8},(_,x)=>Array.from({length:4},(_,y)=>'<rect x="'+(35+x*67)+'" y="'+(25+y*68)+'" width="54" height="54"/>').join("")).join("")+'</g></svg><p class="meta">單元、接縫與重複節奏示意。</p></div>';return;}
+ el.innerHTML='<div class="geo-version"><span class="smallcaps">ORNAMENT / RELIEF</span><svg viewBox="0 0 600 320"><g fill="none" stroke="#777" stroke-width="4"><path d="M300 35l58 75 92-10-26 88 60 70-100 8-84 28-84-28-100-8 60-70-26-88 92 10z"/><circle cx="300" cy="170" r="66"/><path d="M300 104v132m-66-66h132"/></g></svg><p class="meta">裝飾構件與浮雕輪廓示意。</p></div>';
+}
+function fpSetGeometryVisual(mode){
+ const el=document.getElementById("fpCaseVisual");if(!el)return;
+ const stage=document.getElementById("geometryVisualStage");if(!stage)return;
+ const buttons=el.querySelectorAll(".geometry-visual-tabs button");buttons.forEach((b,i)=>b.classList.toggle("active",i===mode));
+ if(mode===0)stage.innerHTML='<span class="smallcaps">01 / LINE DRAWING</span>'+el.dataset.line;
+ if(mode===1)stage.innerHTML='<span class="smallcaps">02 / MATERIAL STUDY</span>'+el.dataset.material+'<p class="meta">此為材質表現示意，非特定建物實拍。</p>';
+ if(mode===2)stage.innerHTML=el.dataset.photo;
+}
+
 </script>
 </body></html>
