@@ -566,6 +566,11 @@ button:focus-visible{outline-color:#555555}
 .region-atlas-poster>span{font-size:11px;margin-top:8px}
 .region-atlas-building-detail-photo{width:100%;min-height:320px;background-size:cover;background-position:center;margin:22px 0}
 @media(max-width:700px){.region-atlas-representative{min-height:290px}.region-atlas-cards.is-poster{grid-template-columns:1fr}}
+ 
+#regionDetail .viewhead .kicker,#regionDetail .viewhead>p,
+#regionDetail .detailbox>.smallcaps,#regionDetailName,#regionDetailText{display:none!important}
+#regionDetail .viewhead{padding-bottom:8px}
+#regionDetail .detailbox{padding-top:8px}
 </style></head>
 <body>
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">形態</button><button data-view="geometry" onclick="openView('geometry')">Geometry</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
@@ -1085,7 +1090,7 @@ function regionAtlasRender(){
  let html="";
  if(regionAtlasState.page==="overview"){
   const representative=regionAtlasRepresentative();
-  html+='<div class="region-atlas-overview"><div><h3>'+regionAtlasEscape(region)+'</h3><p>'+(category==="color"?"觀察本地建築的色彩搭配、主輔色關係，以及色彩如何隨材料與光線產生變化。":"觀察本地建築的開口、立面構成、材質紋理、排列圖樣與裝飾形式。")+'</p></div><button class="quiet-link region-stat-button" onclick="regionAtlasSetPage(\'stats\')">查看統計版本 ↗</button></div>';
+  html+='<div class="region-atlas-overview"><div><p>'+(category==="color"?"觀察本地建築的色彩搭配、主輔色關係，以及色彩如何隨材料與光線產生變化。":"觀察本地建築的開口、立面構成、材質紋理、排列圖樣與裝飾形式。")+'</p></div><button class="quiet-link region-stat-button" onclick="regionAtlasSetPage(\'stats\')">查看統計版本 ↗</button></div>';
   html+='<div class="region-atlas-representative" style="background-image:linear-gradient(90deg,rgba(0,0,0,.56),rgba(0,0,0,.08)),url(\''+representative.photo+'\')"><div><small>FEATURED BUILDING / DEMO</small><h3>'+regionAtlasEscape(representative.name)+'</h3><p>'+regionAtlasEscape(representative.type)+' · '+regionAtlasEscape(representative.material)+'</p><button onclick="regionAtlasBuildingDetail(\'representative\',0)">→ 查看'+regionAtlasEscape(representative.name)+'</button></div></div>';
   html+='<div class="region-atlas-section"><div class="region-atlas-section-head"><div><h3>較具代表性的'+label+'項目</h3><p>以下為示意項目，色彩卡以建物／材質照片搭配色票呈現。</p></div><button class="quiet-link" onclick="regionAtlasSetPage(\'all\')">顯示全部項目 ↗</button></div><div class="region-atlas-cards '+(category==="color"?"is-poster":"")+'">'+items.slice(0,4).map(x=>regionAtlasCard(x)).join("")+'</div></div>'+note;
  }else if(regionAtlasState.page==="all"){
