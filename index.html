@@ -1000,6 +1000,21 @@ const fpPaletteRelations={
  pattern:{category:[0,3,4],items:[[0,4],[3,4],[2],[0,2],[5]]},
  ornament:{category:[2,3],items:[[2,5],[2],[0,3],[1,2],[2,3]]}
 };
+const fpLeafPaletteRelations={
+ texture:[
+  [[1],[0],[1,5]],[[0],[1],[0,2]],[[1,5],[0],[3]],[[3],[0,3],[1]],[[0,2],[5],[4]]
+ ],
+ pattern:[
+  [[0,4],[3,4],[2],[5]],[[0],[3],[4]],[[2],[0,2],[5]],[[0,4],[3],[2]],[[5],[3],[0]]
+ ],
+ ornament:[
+  [[2],[2,5],[3]],[[2,3],[3],[2]],[[0,3],[2],[4]],[[2],[3],[5]],[[2,5],[3],[0]]
+ ]
+};
+function fpLeafPaletteChips(key,parent,leafIndex){
+ const ids=fpLeafPaletteRelations[key]?.[parent]?.[leafIndex]||[];
+ return ids.map(i=>{const p=palettes[i];return '<button class="palette-chip" onclick="showShapePalette('+i+')" aria-label="開啟色票 '+p.id+'"><span class="chip-swatches">'+p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+p.id+'</span></button>';}).join('');
+}
 let fpPaletteReturnContext=null;
 function fpPaletteChips(key,itemIndex=null){
  const rel=fpPaletteRelations[key];if(!rel)return "";
@@ -1106,7 +1121,7 @@ function fpOpenCase(i){
  document.getElementById("fpCaseDescription").textContent=leaf[1];
  document.getElementById("fpCaseObservation").textContent=leaf[1];
  const paletteArea=document.getElementById("fpCasePalettes");
- if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpPaletteChips(fpCategory,parent);
+ if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpLeafPaletteChips(fpCategory,parent,window.fpCurrentLeafIndex);
  fpRenderCaseVisual();
  document.getElementById("fpCaseTags").innerHTML="";
  document.getElementById("fpCaseLocationMaterial").textContent=b?b[1]+"｜"+b[2]:"案例資料待補。";
