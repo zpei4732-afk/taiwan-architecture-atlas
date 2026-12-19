@@ -551,7 +551,7 @@ button:focus-visible{outline-color:#555555}
 .region-atlas-case-preview .region-atlas-swatches{max-width:260px}
 .region-atlas-building-thumb{height:115px;width:100%;display:flex;overflow:hidden;background:#eee}
 .region-atlas-building-thumb i{flex:1}
-.region-atlas-chart-layout{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:center;margin:24px 0}
+.region-form-stats{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}.region-form-stat{border:1px solid var(--line);padding:18px;background:#fff}.region-form-stat-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.region-form-stat-head h4{margin:5px 0 0;font-size:16px;font-weight:500}.region-form-stat-head>strong{font-size:24px;font-weight:500;text-align:right;white-space:nowrap}.region-form-stat-head>strong small{display:block;font-size:10px;color:#888;font-weight:400}.region-form-stat-row{display:grid;grid-template-columns:54px 1fr 28px;align-items:center;gap:10px;margin:10px 0;font-size:12px}.region-form-stat-track{height:7px;background:#efefec;overflow:hidden}.region-form-stat-track i{display:block;height:100%;background:#85877e}.region-form-stat-row b{text-align:right;font-weight:500}@media(min-width:760px){.region-form-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.region-form-stat{padding:14px}.region-form-stat-head{align-items:flex-start}.region-form-stat-row{grid-template-columns:42px 1fr 22px;gap:6px;font-size:11px}}.region-atlas-chart-layout{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:center;margin:24px 0}
 #regionAtlasPie{width:100%;max-width:280px;overflow:visible}
 #regionAtlasPie path{cursor:pointer;transition:opacity .15s;outline:none}
 #regionAtlasPie path:hover,#regionAtlasPie path:focus{stroke:#222;stroke-width:3;opacity:.85}
@@ -1059,10 +1059,10 @@ function regionAtlasData(category){
  const regionNotes={"台北":"街廓密度、騎樓連續性與新舊立面並置","新北":"坡地街區、住宅更新與不同年代材料交疊","桃園":"街屋、工業周邊住宅與新興街廓的色彩差異","台中":"商業立面、住宅尺度與大面積外牆材料","台南":"老街屋、巷弄尺度與修補、風化留下的表面痕跡","高雄":"日照、潮濕環境與大型街廓的外牆表現","花蓮":"自然地景背景下的材料、色彩與耐候表現","全台灣本島":"跨區域比較街屋、住宅、公共建築與不同材料語彙"};
  const note=regionNotes[region]||"地方街廓、建築用途與材料表面之間的視覺關係";
  if(category==="color")return palettes.map((p,i)=>({id:"color-"+i,name:p.name,desc:region+"示意觀察｜"+note+"。"+(p.desc||p.material||"觀察色彩與材料的關係。"),colors:p.colors,ratio:p.ratios,kind:p.colors.length===1?"單色色票":"多色色彩組合",material:p.material,sourceIndex:i,regionNote:note}));
- const groups=typeof fpData!=="undefined"?Object.entries(fpData):[];
+ const groups=typeof fpData!=="undefined"?Object.entries(fpData).filter(([key])=>["texture","pattern","ornament"].includes(key)):[];
  return groups.flatMap(([key,g])=>g.items.map((it,i)=>({id:key+"-"+i,name:it[0],desc:region+"示意觀察｜"+note+"；"+it[1],kind:key.toUpperCase(),sourceIndex:i,group:key,colors:[["#b8a48b"],["#718778"],["#888983"]][(i+region.length)%3]})));
 }
-function regionAtlasTitle(){return regionAtlasState.category==="color"?"色彩":"型態";}
+function regionAtlasTitle(){return regionAtlasState.category==="color"?"色彩":"FORM & PATTERN";}
 function regionAtlasSetPage(page,item=null){
  regionAtlasState.page=page;regionAtlasState.item=item;
  regionAtlasRender();
@@ -1086,10 +1086,15 @@ function regionAtlasRender(){
  }else if(regionAtlasState.page==="cases"&&item){
   html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')">← 返回項目說明</button><h3>'+regionAtlasEscape(item.name)+'｜建物案例</h3><div class="region-atlas-cards">'+regionAtlasBuildingCards(item).join("")+'</div>'+note+'</div>';
  }else if(regionAtlasState.page==="stats"){
-  html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'overview\')">← 返回概論</button><h3>'+regionAtlasEscape(region)+'｜'+label+'比例統計</h3><p>懸浮圓餅圖區塊查看項目說明，點擊區塊進入案例。</p><div class="region-atlas-chart-layout"><svg id="regionAtlasPie" viewBox="0 0 240 240" role="img" aria-label="項目比例示意圓餅圖"></svg><aside id="regionAtlasPieInfo"><div class="smallcaps">HOVER A SEGMENT</div><h4>選擇一個比例區塊</h4><p>此處顯示項目與代表案例。</p></aside></div><div class="region-atlas-legend">'+items.slice(0,6).map((x,i)=>'<button onmouseenter="regionAtlasPieHover('+i+')" onfocus="regionAtlasPieHover('+i+')" onclick="regionAtlasSetPage(\'cases\',\''+x.id+'\')"><i style="background:'+regionAtlasColor(i)+'"></i>'+regionAtlasEscape(x.name)+'</button>').join("")+'</div>'+note+'</div>';
+  if(category==="form"){
+   const statGroups=[["texture","TEXTURE","材質紋理"],["pattern","PATTERN","排列圖樣"],["ornament","ORNAMENT","裝飾形式"]];
+   html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'overview\')">← 返回概論</button><h3>'+regionAtlasEscape(region)+'｜FORM &amp; PATTERN 分類統計</h3><p>Texture、Pattern、Ornament 各自獨立統計，不合併計算。以下為示意數據。</p><div class="region-form-stats">'+statGroups.map(([key,title,desc])=>{const rows=fpDemoFrequency[key]||[],total=rows.reduce((sum,row)=>sum+row[1],0),max=Math.max(...rows.map(row=>row[1]),1);return '<section class="region-form-stat"><div class="region-form-stat-head"><div><span class="smallcaps">'+title+'</span><h4>'+desc+'</h4></div><strong>'+total+'<small>筆示意紀錄</small></strong></div>'+rows.map(([city,count])=>'<div class="region-form-stat-row"><span>'+city+'</span><div class="region-form-stat-track"><i style="width:'+(count/max*100)+'%"></i></div><b>'+count+'</b></div>').join("")+'</section>';}).join("")+'</div>'+note+'</div>';
+  }else{
+   html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'overview\')">← 返回概論</button><h3>'+regionAtlasEscape(region)+'｜'+label+'比例統計</h3><p>懸浮圓餅圖區塊查看項目說明，點擊區塊進入案例。</p><div class="region-atlas-chart-layout"><svg id="regionAtlasPie" viewBox="0 0 240 240" role="img" aria-label="項目比例示意圓餅圖"></svg><aside id="regionAtlasPieInfo"><div class="smallcaps">HOVER A SEGMENT</div><h4>選擇一個比例區塊</h4><p>此處顯示項目與代表案例。</p></aside></div><div class="region-atlas-legend">'+items.slice(0,6).map((x,i)=>'<button onmouseenter="regionAtlasPieHover('+i+')" onfocus="regionAtlasPieHover('+i+')" onclick="regionAtlasSetPage(\'cases\',\''+x.id+'\')"><i style="background:'+regionAtlasColor(i)+'"></i>'+regionAtlasEscape(x.name)+'</button>').join("")+'</div>'+note+'</div>';
+  }
  }
  root.innerHTML=html;
- if(regionAtlasState.page==="stats")regionAtlasDrawPie(items.slice(0,6));
+ if(regionAtlasState.page==="stats"&&category==="color")regionAtlasDrawPie(items.slice(0,6));
 }
 function regionAtlasColor(i){return ["#718778","#b8a48b","#a95e4b","#526b7c","#d6c18e","#888983"][i%6];}
 function regionAtlasSwatches(item){const colors=item.colors||["#b8a48b","#718778","#888983"];return '<div class="region-atlas-swatches">'+colors.map(c=>'<i style="background:'+c+'"></i>').join("")+'</div>';}
@@ -1191,13 +1196,13 @@ function setRegionMode(mode){
  const title=document.getElementById('countyTitle'),desc=document.getElementById('countyText'),content=document.getElementById('countyPalette');
  if(mapSelected){mapShowCounty(mapSelected);return;}
  title.textContent='選擇一個縣市';
- desc.textContent=mode==='color'?'切換至色彩視圖：選取縣市後查看代表色彩組合。':'切換至形態視圖：選取縣市後查看 Geometry、Texture、Pattern 與 Ornament。';
+ desc.textContent=mode==='color'?'切換至色彩視圖：選取縣市後查看代表色彩組合。':'切換至 FORM & PATTERN：選取縣市後分別查看 Texture、Pattern 與 Ornament。';
  content.innerHTML='';
  mapLeader.innerHTML='';
 }
 function renderCountyForm(name){
- const items=[['Geometry','開口數量、窗洞位置、比例與立面分割'],['Texture','石材裂痕、洗石子顆粒、水泥肌理與釉面反光'],['Pattern','馬賽克拼接、規則重複、隨機與方向性排列'],['Ornament','水泥裝飾、浮雕、花磚與地方圖騰']];
- return '<div class="smallcaps" style="margin-top:14px">FORM &amp; PATTERN / '+name+'</div>'+items.map((it,i)=>'<div class="related-palette"><span class="form-symbol">'+['□','▧','▦','◇'][i]+'</span><span><b>'+it[0]+'</b><small>'+it[1]+'</small></span></div>').join('')+'<p class="notice">此處為形態資料的分類示意，尚未代表該縣市的實際採集結果。</p>';
+ const items=[['Texture','石材裂痕、洗石子顆粒、水泥肌理與釉面反光'],['Pattern','馬賽克拼接、規則重複、隨機與方向性排列'],['Ornament','水泥裝飾、浮雕、花磚與地方圖騰']];
+ return '<div class="smallcaps" style="margin-top:14px">FORM &amp; PATTERN / '+name+'</div>'+items.map((it,i)=>'<div class="related-palette"><span class="form-symbol">'+['▧','▦','◇'][i]+'</span><span><b>'+it[0]+'</b><small>'+it[1]+'</small></span></div>').join('')+'<p class="notice">此處為形態資料的分類示意，尚未代表該縣市的實際採集結果。</p>';
 }
 function fpRenderTags(){
  document.getElementById("fpTags").innerHTML = fpAttributes.map(t => '<button class="fp-tag" onclick="fpToggleTag(this)">'+t+'</button>').join("");
