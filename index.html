@@ -993,35 +993,13 @@ function mapDrawLeader(el=mapSelected||mapHover){
 // County polygons are the only selectable map regions.
 const mainlandOutline=document.getElementById("mainlandOutline");
 if(mainlandOutline) mainlandOutline.style.pointerEvents="none";
-// Add invisible stroke-only hit areas around each county. The visible
-// county shapes stay unchanged; expanded targets make narrow regions
-// (such as Yilan) easier to select without enlarging the whole-island border.
-const countyShapes=document.getElementById("countyShapes");
-if(countyShapes&&!document.getElementById("countyHitAreas")){
- const hitGroup=document.createElementNS("http://www.w3.org/2000/svg","g");
- hitGroup.setAttribute("id","countyHitAreas");
- hitGroup.setAttribute("aria-hidden","true");
- document.querySelectorAll("#countyShapes .county").forEach(el=>{
-  const hit=el.cloneNode(false);
-  hit.removeAttribute("class");
-  hit.removeAttribute("fill");
-  hit.setAttribute("fill","none");
-  hit.setAttribute("stroke","transparent");
-  hit.setAttribute("stroke-width",el.classList.contains("island")?"14":"18");
-  hit.setAttribute("stroke-linecap","round");
-  hit.setAttribute("stroke-linejoin","round");
-  hit.style.pointerEvents="stroke";
-  hit.style.cursor="pointer";
-  hit.addEventListener("mouseenter",()=>{if(!mapSelected)mapPreview(el);});
-  hit.addEventListener("click",e=>{e.stopPropagation();mapShowCounty(el);});
-  hitGroup.appendChild(hit);
- });
- countyShapes.parentNode.insertBefore(hitGroup,countyShapes.nextSibling);
-}
+// Expanded county hit-area clones are disabled temporarily.
+// Original county paths are the sole pointer targets, avoiding transitions
+// between overlapping transparent SVG strokes.
 document.querySelectorAll('.county').forEach(el=>{
  el.addEventListener('mouseenter',()=>{if(!mapSelected)mapPreview(el);});
  // Keep the preview while the pointer travels from a region to the side panel.
- el.addEventListener('mouseleave',()=>{if(!mapSelected)el.classList.remove('hovered');});
+ // Preview persists while the pointer moves to the information panel.
  el.addEventListener('click',()=>mapShowCounty(el));
 });
 // Keep the last county preview visible until another county is hovered
