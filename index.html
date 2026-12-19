@@ -248,18 +248,18 @@ button:focus-visible{outline-color:#555555}
 <section id="home" class="view active"><div class="landing-mark"><span>TAIWAN</span><span>ARCHITECTURE</span><span>ATLAS.</span></div></section>
 
 <section id="color" class="view">
- <div class="color-tools"><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
+ <div class="color-tools"><button class="quiet-link" onclick="openView('home')">← 返回入口</button><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
  <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">DRAG TO ROTATE　·　SCROLL TO ZOOM</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COLOR</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">顏色關係與色票目前為示範資料。</div></aside></div>
 </section>
 
 <section id="palettes" class="view">
- <div class="subnav"><button class="back" onclick="openView('color')">← 色彩探索</button><button class="active">全部色票</button></div>
+ <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="back" onclick="openView('color')">← 色彩探索</button><button class="active">全部色票</button></div>
  <div class="viewhead"><div><div class="kicker">PALETTE INDEX / 001—008</div><h2>色票索引</h2></div><p>以固定順序瀏覽不同建築色彩組合。選擇一張色票，查看色彩比例、材質與圖樣。</p></div>
  <div class="palette-list" id="paletteList"></div>
 </section>
 
 <section id="paletteDetail" class="view">
- <div class="subnav"><button class="back" onclick="openView('palettes')">← 返回全部色票</button><button class="back" onclick="openView('color')">← 色彩探索</button><span class="smallcaps">PALETTE DETAIL</span></div>
+ <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="back" onclick="openView('palettes')">← 返回全部色票</button><button class="back" onclick="openView('color')">← 色彩探索</button><span class="smallcaps">PALETTE DETAIL</span></div>
  <div class="viewhead"><div><div class="kicker" id="detailNo">PALETTE / 001</div><h2 id="detailTitle">色票名稱</h2></div><p id="detailDesc">組合描述</p></div>
  <div class="detail">
   <div class="detailbox"><h3>色彩比例</h3><div class="meta">示範比例：主色、輔色與點綴色在立面上的視覺占比。</div><div class="proportion" id="proportion"></div><div id="ratioLabels" class="meta"></div></div>
