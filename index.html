@@ -1007,7 +1007,9 @@ if(mainlandOutline){
  mainlandHitArea.setAttribute("role","button");
  mainlandHitArea.setAttribute("tabindex","0");
  mainlandOutline.style.pointerEvents="none";
- mainlandOutline.parentNode.appendChild(mainlandHitArea);
+ // Keep the whole-island outline hit target behind county targets.
+ const countyShapes=document.getElementById("countyShapes");
+ mainlandOutline.parentNode.insertBefore(mainlandHitArea,countyShapes||null);
  const showMainlandInfo=()=>{
   if(mapSelected&&mapSelected!==mainlandHitArea)return;
   document.getElementById("countyTitle").textContent="台灣本島";
@@ -1032,6 +1034,31 @@ if(mainlandOutline){
  };
  mainlandHitArea.addEventListener("click",e=>{e.stopPropagation();enterMainland();});
  mainlandHitArea.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enterMainland();}});
+}
+// Add invisible stroke-only hit areas around each county. The visible
+// county shapes stay unchanged; expanded targets make narrow regions
+// (such as Yilan) easier to select without enlarging the whole-island border.
+const countyShapes=document.getElementById("countyShapes");
+if(countyShapes&&!document.getElementById("countyHitAreas")){
+ const hitGroup=document.createElementNS("http://www.w3.org/2000/svg","g");
+ hitGroup.setAttribute("id","countyHitAreas");
+ hitGroup.setAttribute("aria-hidden","true");
+ document.querySelectorAll("#countyShapes .county").forEach(el=>{
+  const hit=el.cloneNode(false);
+  hit.removeAttribute("class");
+  hit.removeAttribute("fill");
+  hit.setAttribute("fill","none");
+  hit.setAttribute("stroke","transparent");
+  hit.setAttribute("stroke-width",el.classList.contains("island")?"14":"18");
+  hit.setAttribute("stroke-linecap","round");
+  hit.setAttribute("stroke-linejoin","round");
+  hit.style.pointerEvents="stroke";
+  hit.style.cursor="pointer";
+  hit.addEventListener("mouseenter",()=>{if(!mapSelected)mapPreview(el);});
+  hit.addEventListener("click",e=>{e.stopPropagation();mapShowCounty(el);});
+  hitGroup.appendChild(hit);
+ });
+ countyShapes.parentNode.insertBefore(hitGroup,countyShapes.nextSibling);
 }
 document.querySelectorAll('.county').forEach(el=>{
  el.addEventListener('mouseenter',()=>{if(!mapSelected)mapPreview(el);});
