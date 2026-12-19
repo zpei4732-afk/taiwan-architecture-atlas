@@ -594,153 +594,6 @@ button:focus-visible{outline-color:#555555}
 
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js">
-
-
-
-/* Revised index hierarchy: material/pattern type thumbnails open directly to detail. */
-const geometryHierarchy = [
- {name:"Opening",desc:"開口的數量、組合與位置關係。",groups:[
-  {name:"單一開口",desc:"單一窗洞的比例、位置與框體形式。",types:[["置中矩形窗","單一開口置於立面中央。"],["偏心窗洞","開口偏向立面一側。"],["橫向長窗","寬度明顯大於高度的單一開口。"]]},
-  {name:"多重開口",desc:"兩個以上開口的排列與比例關係。",types:[["雙開口等距排列","兩個相近尺寸的開口等距配置。"],["連續窗洞","多個開口沿同一方向連續排列。"],["高低錯置開口","不同高度的開口形成節奏。"]]}
- ]},
- {name:"Facade",desc:"立面構件的突出、附加與整體分割。",groups:[
-  {name:"外凸",desc:"超出主要立面基準面的構件。",types:[["外凸窗框","窗框或窗台向外突出。"],["凸面裝飾構件","裝飾構件形成明顯陰影。"]]},
-  {name:"陽台",desc:"陽台與欄杆在立面上的位置和比例。",types:[["連續陽台","陽台沿多個開間延伸。"],["局部陽台","陽台集中於部分樓層或開間。"]]},
-  {name:"立面",desc:"牆面、開口與構件形成的分割方式。",types:[["水平分割立面","水平線條主導立面比例。"],["垂直分割立面","垂直構件形成主要節奏。"],["框架式立面","外框與內部開口形成層次。"]]}
- ]}
-];
-let geometryGroupIndex=0, geometryTypeIndex=0;
-function fpGeometryTypeThumb(i){
- const variants=[
- '<path d="M25 75V15h130v60M38 75V28h104v47" fill="none" stroke="#555" stroke-width="2"/>',
- '<path d="M15 75V20h55v55M110 75V20h55v55M15 33h150" fill="none" stroke="#555" stroke-width="2"/>',
- '<path d="M18 75V38h144v37M18 38l72-22 72 22M35 75V48h110v27" fill="none" stroke="#555" stroke-width="2"/>',
- '<path d="M15 75V20h150v55M15 32h150M15 47h150M15 62h150" fill="none" stroke="#555" stroke-width="2"/>'
- ];
- return '<svg viewBox="0 0 180 90" aria-hidden="true"><rect x="5" y="5" width="170" height="80" fill="#f3f3f0"/>'+variants[i%variants.length]+'</svg>';
-}
-function fpOpenCategory(key){
- fpCategory=key;mountGeometryLevels();
- if(key==="geometry"){
-  const items=geometryHierarchy;
-  document.getElementById("fpCategoryNumber").textContent="04 / GEOMETRY INDEX";
-  document.getElementById("fpCategoryTitle").textContent="Geometry";
-  document.getElementById("fpCategoryDescription").textContent="OPENINGS / PROPORTION / FACADE / MASSING";
-  document.getElementById("fpFrequency").innerHTML="";
-  document.getElementById("fpSubcategories").innerHTML=items.map((item,i)=>'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryTypeThumb(i)+'</div><span class="geo-caption"><b>'+item.name+'</b><span>↗</span></span><small>'+item.desc+'</small></button>').join("");
-  fpShowLevel(2);return;
- }
- const d=fpData[key];
- document.getElementById("fpCategoryNumber").textContent=d.number;
- document.getElementById("fpCategoryTitle").textContent=d.title;
- document.getElementById("fpCategoryDescription").textContent=d.description;
- document.getElementById("fpCrumbCategory").textContent=d.title;
- document.getElementById("fpFrequency").innerHTML="";
- document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpCategoryThumb(key,i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>').join("");
- fpShowLevel(2);
-}
-function fpOpenSubcategory(i){
- window.fpCurrentSubcategoryIndex=i;
- if(fpCategory==="geometry"){
-  geometryGroupIndex=i;
-  const group=geometryHierarchy[i];
-  document.getElementById("fpBackToSubcategory").textContent=group.name;
-  document.getElementById("fpLeafGroupTitle").textContent=group.name;
-  document.getElementById("fpLeafGroupDescription").textContent=group.desc;
-  document.getElementById("fpCrumbLeafGroup").textContent=group.name;
-  document.getElementById("fpLeafGrid").innerHTML=group.groups.map((g,j)=>'<button class="fp-subcategory fp-leaf-card" onclick="fpOpenGeometryGroup('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><span class="geo-caption"><b>'+g.name+'</b><span>↗</span></span><small>'+g.desc+'</small></button>').join("");
-  fpShowLevel(3);fpAttachGeometryStats("fpLevel3",group.groups);return;
- }
- const d=fpData[fpCategory],item=d.items[i],leaves=(fpLeafData[fpCategory]||[])[i]||[];
- document.getElementById("fpBackToSubcategory").textContent=item[0];
- document.getElementById("fpLeafGroupTitle").textContent=item[0];
- document.getElementById("fpLeafGroupDescription").textContent=item[1];
- document.getElementById("fpCrumbLeafGroup").textContent=item[0];
- document.getElementById("fpLeafGrid").innerHTML=leaves.map((leaf,j)=>'<button class="fp-subcategory fp-leaf-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpLeafThumb(fpCategory,i,j)+'</div><span class="geo-caption"><b>'+leaf[0]+'</b><span>↗</span></span><small>'+leaf[1]+'</small></button>').join("");
- fpShowLevel(3);
-}
-function fpOpenGeometryGroup(i){
- geometryTypeIndex=i;
- const group=geometryHierarchy[geometryGroupIndex].groups[i];
- document.getElementById("fpCasesTitle").textContent=group.name;
- document.getElementById("fpCasesDescription").textContent=group.desc;
- document.getElementById("fpCasesGrid").innerHTML=group.types.map((t,j)=>'<button class="fp-case-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join("");
- fpShowLevel(4);fpAttachGeometryStats("fpLevel4",group.types.map(t=>({name:t[0]})));
-}
-function fpOpenItem(i){
- window.fpCurrentLeafIndex=i;
- const leaf=fpLeafData[fpCategory][window.fpCurrentSubcategoryIndex][i];
- document.getElementById("fpCasesTitle").textContent=leaf[0];
- document.getElementById("fpCasesDescription").textContent=leaf[1];
- fpOpenCase(i);
-}
-function fpOpenCase(i){
- window.fpCurrentCaseIndex=i;
- let title,desc;
- if(fpCategory==="geometry"){
-  const type=geometryHierarchy[geometryGroupIndex].groups[geometryTypeIndex].types[i];
-  title=type[0];desc=type[1];
- }else{
-  const leaf=fpLeafData[fpCategory][window.fpCurrentSubcategoryIndex][i];
-  title=leaf[0];desc=leaf[1];window.fpCurrentLeafIndex=i;
- }
- document.getElementById("fpCrumbSubcategory").textContent=title;
- document.getElementById("fpBackCategory").textContent=title;
- document.getElementById("fpCaseTitle").textContent=title;
- document.getElementById("fpCaseDescription").textContent=desc;
- document.getElementById("fpCaseObservation").textContent=desc;
- const paletteArea=document.getElementById("fpCasePalettes");
- if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpLeafPaletteChips(fpCategory,window.fpCurrentSubcategoryIndex,i);
- fpRenderCaseVisual();
- document.getElementById("fpCaseTags").innerHTML="";
- document.getElementById("fpCaseLocationMaterial").textContent="對應建物資料需持續採集；目前僅有示範資料。";
- const buildings=fpDemoBuildings[fpCategory]||[];
- document.getElementById("fpBuildingLinks").innerHTML='<button class="fp-building-link" onclick="showRelatedBuildingsOnMap()"><span><b>查看更多建物</b><small>'+buildings.length+' 筆示範關聯資料</small></span><span>地圖查看 ↗</span></button>';
- fpShowLevel(5);
-}
-function showRelatedBuildingsOnMap(){
- fpBuildingReturnContext={category:fpCategory,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
- const buildings=fpDemoBuildings[fpCategory]||[];
- openView('region');setRegionMode('form');
- document.querySelectorAll('.county').forEach(c=>c.classList.remove('selected','hovered','related-building'));
- document.getElementById('buildingDemoMarker')?.classList.remove('active');
- const counties=[...new Set(buildings.map(b=>b[1]))];
- counties.forEach(name=>document.querySelector('.county[data-county="'+name+'"]')?.classList.add('related-building'));
- mapSelected=null;mapHover=null;mapSetView(mapHome);
- document.getElementById('countyTitle').textContent='符合此類型的建物';
- document.getElementById('countyText').textContent='地圖標示所有目前資料中符合此材質／形式的建物所在縣市。';
- document.getElementById('countyPalette').innerHTML='<div class="smallcaps">RELATED BUILDINGS / DEMO</div>'+buildings.map(b=>'<p class="meta">'+b[0]+'｜'+b[1]+'｜'+b[2]+'</p>').join('')+'<p class="demo-note">目前為示範資料，並非全台完整調查結果。</p>';
- mapLeader.innerHTML='';
-}
-function showPaletteBuildingsOnMap(){
- const p=palettes[window.currentPaletteIndex||0];
- openView('region');setRegionMode('color');
- document.querySelectorAll('.county').forEach(c=>c.classList.remove('selected','hovered','related-building'));
- document.getElementById('buildingDemoMarker')?.classList.remove('active');
- const matches=fpDemoBuildings.pattern.filter((b,i)=>i===0||p.material.includes("磁磚"));
- const counties=[...new Set(matches.map(b=>b[1]))];
- counties.forEach(name=>document.querySelector('.county[data-county="'+name+'"]')?.classList.add('related-building'));
- mapSelected=null;mapHover=null;mapSetView(mapHome);
- document.getElementById('countyTitle').textContent='使用此色票的建物';
- document.getElementById('countyText').textContent='地圖標示目前示範資料中與此色票相關的建物所在縣市。';
- document.getElementById('countyPalette').innerHTML='<div class="smallcaps">PALETTE / '+p.id+'</div>'+matches.map(b=>'<p class="meta">'+b[0]+'｜'+b[1]+'｜'+b[2]+'</p>').join('')+'<p class="demo-note">目前為示範關聯，非實際完整調查。</p>';
-}
-
-
-function fpAttachGeometryStats(levelId,items){
- const level=document.getElementById(levelId);if(!level)return;
- let panel=level.querySelector(".geometry-hover-stats");
- if(!panel){panel=document.createElement("aside");panel.className="geometry-hover-stats";level.appendChild(panel);}
- const show=(item,index)=>{
-  const sets=[[18,14,22,31,15],[21,12,19,29,19],[16,18,24,27,15],[13,17,25,30,15]];
-  const values=sets[index%sets.length],regions=["台北","新北","台中","台南","高雄"];
-  panel.innerHTML='<div class="smallcaps">REGIONAL DISTRIBUTION / DEMO</div><h3>'+item.name+'</h3>'+regions.map((r,j)=>'<div class="geometry-region-row"><span>'+r+'</span><span>'+values[j]+'%</span><i><b style="width:'+values[j]+'%"></b></i></div>').join("")+'<p class="demo-note">比例為介面示意，非實地調查統計。</p>';
-  panel.classList.add("visible");
- };
- const cards=level.querySelectorAll(".fp-subcategory,.fp-case-card");
- cards.forEach((card,i)=>{card.addEventListener("mouseenter",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));card.addEventListener("focus",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));});
- if(items.length)show(items[0],0);
-}
 </script>
 <script>
 const palettes=[
@@ -1335,5 +1188,150 @@ function openShapeBuildingOnMap(index){
 // FORM & PATTERN 已整合至地區頁的形態視圖。
 
 atlasInstallNavigation();
+
+/* Revised index hierarchy: material/pattern type thumbnails open directly to detail. */
+const geometryHierarchy = [
+ {name:"Opening",desc:"開口的數量、組合與位置關係。",groups:[
+  {name:"單一開口",desc:"單一窗洞的比例、位置與框體形式。",types:[["置中矩形窗","單一開口置於立面中央。"],["偏心窗洞","開口偏向立面一側。"],["橫向長窗","寬度明顯大於高度的單一開口。"]]},
+  {name:"多重開口",desc:"兩個以上開口的排列與比例關係。",types:[["雙開口等距排列","兩個相近尺寸的開口等距配置。"],["連續窗洞","多個開口沿同一方向連續排列。"],["高低錯置開口","不同高度的開口形成節奏。"]]}
+ ]},
+ {name:"Facade",desc:"立面構件的突出、附加與整體分割。",groups:[
+  {name:"外凸",desc:"超出主要立面基準面的構件。",types:[["外凸窗框","窗框或窗台向外突出。"],["凸面裝飾構件","裝飾構件形成明顯陰影。"]]},
+  {name:"陽台",desc:"陽台與欄杆在立面上的位置和比例。",types:[["連續陽台","陽台沿多個開間延伸。"],["局部陽台","陽台集中於部分樓層或開間。"]]},
+  {name:"立面",desc:"牆面、開口與構件形成的分割方式。",types:[["水平分割立面","水平線條主導立面比例。"],["垂直分割立面","垂直構件形成主要節奏。"],["框架式立面","外框與內部開口形成層次。"]]}
+ ]}
+];
+let geometryGroupIndex=0, geometryTypeIndex=0;
+function fpGeometryTypeThumb(i){
+ const variants=[
+ '<path d="M25 75V15h130v60M38 75V28h104v47" fill="none" stroke="#555" stroke-width="2"/>',
+ '<path d="M15 75V20h55v55M110 75V20h55v55M15 33h150" fill="none" stroke="#555" stroke-width="2"/>',
+ '<path d="M18 75V38h144v37M18 38l72-22 72 22M35 75V48h110v27" fill="none" stroke="#555" stroke-width="2"/>',
+ '<path d="M15 75V20h150v55M15 32h150M15 47h150M15 62h150" fill="none" stroke="#555" stroke-width="2"/>'
+ ];
+ return '<svg viewBox="0 0 180 90" aria-hidden="true"><rect x="5" y="5" width="170" height="80" fill="#f3f3f0"/>'+variants[i%variants.length]+'</svg>';
+}
+function fpOpenCategory(key){
+ fpCategory=key;mountGeometryLevels();
+ if(key==="geometry"){
+  const items=geometryHierarchy;
+  document.getElementById("fpCategoryNumber").textContent="04 / GEOMETRY INDEX";
+  document.getElementById("fpCategoryTitle").textContent="Geometry";
+  document.getElementById("fpCategoryDescription").textContent="OPENINGS / PROPORTION / FACADE / MASSING";
+  document.getElementById("fpFrequency").innerHTML="";
+  document.getElementById("fpSubcategories").innerHTML=items.map((item,i)=>'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpGeometryTypeThumb(i)+'</div><span class="geo-caption"><b>'+item.name+'</b><span>↗</span></span><small>'+item.desc+'</small></button>').join("");
+  fpShowLevel(2);return;
+ }
+ const d=fpData[key];
+ document.getElementById("fpCategoryNumber").textContent=d.number;
+ document.getElementById("fpCategoryTitle").textContent=d.title;
+ document.getElementById("fpCategoryDescription").textContent=d.description;
+ document.getElementById("fpCrumbCategory").textContent=d.title;
+ document.getElementById("fpFrequency").innerHTML="";
+ document.getElementById("fpSubcategories").innerHTML=d.items.map((item,i)=>'<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><div class="geo-thumb">'+fpCategoryThumb(key,i)+'</div><span class="geo-caption"><b>'+item[0]+'</b><span>↗</span></span><small>'+item[1]+'</small></button>').join("");
+ fpShowLevel(2);
+}
+function fpOpenSubcategory(i){
+ window.fpCurrentSubcategoryIndex=i;
+ if(fpCategory==="geometry"){
+  geometryGroupIndex=i;
+  const group=geometryHierarchy[i];
+  document.getElementById("fpBackToSubcategory").textContent=group.name;
+  document.getElementById("fpLeafGroupTitle").textContent=group.name;
+  document.getElementById("fpLeafGroupDescription").textContent=group.desc;
+  document.getElementById("fpCrumbLeafGroup").textContent=group.name;
+  document.getElementById("fpLeafGrid").innerHTML=group.groups.map((g,j)=>'<button class="fp-subcategory fp-leaf-card" onclick="fpOpenGeometryGroup('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><span class="geo-caption"><b>'+g.name+'</b><span>↗</span></span><small>'+g.desc+'</small></button>').join("");
+  fpShowLevel(3);fpAttachGeometryStats("fpLevel3",group.groups);return;
+ }
+ const d=fpData[fpCategory],item=d.items[i],leaves=(fpLeafData[fpCategory]||[])[i]||[];
+ document.getElementById("fpBackToSubcategory").textContent=item[0];
+ document.getElementById("fpLeafGroupTitle").textContent=item[0];
+ document.getElementById("fpLeafGroupDescription").textContent=item[1];
+ document.getElementById("fpCrumbLeafGroup").textContent=item[0];
+ document.getElementById("fpLeafGrid").innerHTML=leaves.map((leaf,j)=>'<button class="fp-subcategory fp-leaf-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpLeafThumb(fpCategory,i,j)+'</div><span class="geo-caption"><b>'+leaf[0]+'</b><span>↗</span></span><small>'+leaf[1]+'</small></button>').join("");
+ fpShowLevel(3);
+}
+function fpOpenGeometryGroup(i){
+ geometryTypeIndex=i;
+ const group=geometryHierarchy[geometryGroupIndex].groups[i];
+ document.getElementById("fpCasesTitle").textContent=group.name;
+ document.getElementById("fpCasesDescription").textContent=group.desc;
+ document.getElementById("fpCasesGrid").innerHTML=group.types.map((t,j)=>'<button class="fp-case-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join("");
+ fpShowLevel(4);fpAttachGeometryStats("fpLevel4",group.types.map(t=>({name:t[0]})));
+}
+function fpOpenItem(i){
+ window.fpCurrentLeafIndex=i;
+ const leaf=fpLeafData[fpCategory][window.fpCurrentSubcategoryIndex][i];
+ document.getElementById("fpCasesTitle").textContent=leaf[0];
+ document.getElementById("fpCasesDescription").textContent=leaf[1];
+ fpOpenCase(i);
+}
+function fpOpenCase(i){
+ window.fpCurrentCaseIndex=i;
+ let title,desc;
+ if(fpCategory==="geometry"){
+  const type=geometryHierarchy[geometryGroupIndex].groups[geometryTypeIndex].types[i];
+  title=type[0];desc=type[1];
+ }else{
+  const leaf=fpLeafData[fpCategory][window.fpCurrentSubcategoryIndex][i];
+  title=leaf[0];desc=leaf[1];window.fpCurrentLeafIndex=i;
+ }
+ document.getElementById("fpCrumbSubcategory").textContent=title;
+ document.getElementById("fpBackCategory").textContent=title;
+ document.getElementById("fpCaseTitle").textContent=title;
+ document.getElementById("fpCaseDescription").textContent=desc;
+ document.getElementById("fpCaseObservation").textContent=desc;
+ const paletteArea=document.getElementById("fpCasePalettes");
+ if(paletteArea)paletteArea.innerHTML=fpCategory==="geometry"?"":fpLeafPaletteChips(fpCategory,window.fpCurrentSubcategoryIndex,i);
+ fpRenderCaseVisual();
+ document.getElementById("fpCaseTags").innerHTML="";
+ document.getElementById("fpCaseLocationMaterial").textContent="對應建物資料需持續採集；目前僅有示範資料。";
+ const buildings=fpDemoBuildings[fpCategory]||[];
+ document.getElementById("fpBuildingLinks").innerHTML='<button class="fp-building-link" onclick="showRelatedBuildingsOnMap()"><span><b>查看更多建物</b><small>'+buildings.length+' 筆示範關聯資料</small></span><span>地圖查看 ↗</span></button>';
+ fpShowLevel(5);
+}
+function showRelatedBuildingsOnMap(){
+ fpBuildingReturnContext={category:fpCategory,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
+ const buildings=fpDemoBuildings[fpCategory]||[];
+ openView('region');setRegionMode('form');
+ document.querySelectorAll('.county').forEach(c=>c.classList.remove('selected','hovered','related-building'));
+ document.getElementById('buildingDemoMarker')?.classList.remove('active');
+ const counties=[...new Set(buildings.map(b=>b[1]))];
+ counties.forEach(name=>document.querySelector('.county[data-county="'+name+'"]')?.classList.add('related-building'));
+ mapSelected=null;mapHover=null;mapSetView(mapHome);
+ document.getElementById('countyTitle').textContent='符合此類型的建物';
+ document.getElementById('countyText').textContent='地圖標示所有目前資料中符合此材質／形式的建物所在縣市。';
+ document.getElementById('countyPalette').innerHTML='<div class="smallcaps">RELATED BUILDINGS / DEMO</div>'+buildings.map(b=>'<p class="meta">'+b[0]+'｜'+b[1]+'｜'+b[2]+'</p>').join('')+'<p class="demo-note">目前為示範資料，並非全台完整調查結果。</p>';
+ mapLeader.innerHTML='';
+}
+function showPaletteBuildingsOnMap(){
+ const p=palettes[window.currentPaletteIndex||0];
+ openView('region');setRegionMode('color');
+ document.querySelectorAll('.county').forEach(c=>c.classList.remove('selected','hovered','related-building'));
+ document.getElementById('buildingDemoMarker')?.classList.remove('active');
+ const matches=fpDemoBuildings.pattern.filter((b,i)=>i===0||p.material.includes("磁磚"));
+ const counties=[...new Set(matches.map(b=>b[1]))];
+ counties.forEach(name=>document.querySelector('.county[data-county="'+name+'"]')?.classList.add('related-building'));
+ mapSelected=null;mapHover=null;mapSetView(mapHome);
+ document.getElementById('countyTitle').textContent='使用此色票的建物';
+ document.getElementById('countyText').textContent='地圖標示目前示範資料中與此色票相關的建物所在縣市。';
+ document.getElementById('countyPalette').innerHTML='<div class="smallcaps">PALETTE / '+p.id+'</div>'+matches.map(b=>'<p class="meta">'+b[0]+'｜'+b[1]+'｜'+b[2]+'</p>').join('')+'<p class="demo-note">目前為示範關聯，非實際完整調查。</p>';
+}
+
+
+function fpAttachGeometryStats(levelId,items){
+ const level=document.getElementById(levelId);if(!level)return;
+ let panel=level.querySelector(".geometry-hover-stats");
+ if(!panel){panel=document.createElement("aside");panel.className="geometry-hover-stats";level.appendChild(panel);}
+ const show=(item,index)=>{
+  const sets=[[18,14,22,31,15],[21,12,19,29,19],[16,18,24,27,15],[13,17,25,30,15]];
+  const values=sets[index%sets.length],regions=["台北","新北","台中","台南","高雄"];
+  panel.innerHTML='<div class="smallcaps">REGIONAL DISTRIBUTION / DEMO</div><h3>'+item.name+'</h3>'+regions.map((r,j)=>'<div class="geometry-region-row"><span>'+r+'</span><span>'+values[j]+'%</span><i><b style="width:'+values[j]+'%"></b></i></div>').join("")+'<p class="demo-note">比例為介面示意，非實地調查統計。</p>';
+  panel.classList.add("visible");
+ };
+ const cards=level.querySelectorAll(".fp-subcategory,.fp-case-card");
+ cards.forEach((card,i)=>{card.addEventListener("mouseenter",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));card.addEventListener("focus",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));});
+ if(items.length)show(items[0],0);
+}
 </script>
 </body></html>
