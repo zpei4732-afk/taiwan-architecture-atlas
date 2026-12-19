@@ -501,6 +501,27 @@ button:focus-visible{outline-color:#555555}
 #geometry .fp-section-title:has(#fpCategoryTitle:empty){min-height:0}
 .geometry-visual-tabs{display:flex;gap:8px;margin-bottom:16px}.geometry-visual-tabs button{border:1px solid #ddd;background:transparent;padding:8px 14px;font:inherit;cursor:pointer}.geometry-visual-tabs button.active{background:#222;color:#fff;border-color:#222}.geometry-photo-placeholder{min-height:300px;background:#f1f0ec;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#777;gap:12px}.geometry-photo-placeholder p{margin:0;color:#333}.geometry-photo-placeholder small{font-size:11px}
 @media(max-width:700px){#geometry #fpSubcategories{grid-template-columns:1fr;justify-items:center}}
+
+/* Geometry statistics: per-type tabs and chart formats */
+.geometry-hover-stats{width:260px;min-height:250px;padding:14px 0 10px}
+.geometry-stat-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.geometry-stat-tabs button{border:1px solid #ddd;background:transparent;padding:6px 9px;font:inherit;font-size:11px;color:#777;cursor:pointer}
+.geometry-stat-tabs button.active{background:#222;border-color:#222;color:#fff}
+.geometry-stat-donut-wrap{display:flex;align-items:center;gap:16px}
+.geometry-stat-donut{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
+.geometry-stat-donut:before{content:"";position:absolute;inset:23px;border-radius:50%;background:#fff}
+.geometry-stat-donut span{position:relative;font-size:11px;color:#555}
+.geometry-stat-legend{display:grid;gap:9px;min-width:0}
+.geometry-stat-legend div{display:grid;grid-template-columns:8px minmax(70px,1fr) auto;align-items:center;gap:6px;font-size:10px;color:#666}
+.geometry-stat-legend i{width:7px;height:7px;border-radius:50%;background:#555}
+.geometry-stat-legend b{font-weight:500;color:#333}
+.geometry-stat-bars{display:grid;gap:13px}
+.geometry-stat-bar-row{display:grid;grid-template-columns:66px 1fr 32px;align-items:center;gap:8px;font-size:10px;color:#666}
+.geometry-stat-bar-row>div{height:5px;background:#eee}
+.geometry-stat-bar-row>div i{display:block;height:5px;background:#555}
+.geometry-stat-bar-row>b{text-align:right;font-weight:500;color:#333}
+@media(max-width:760px){.geometry-hover-stats{width:auto}.geometry-stat-donut-wrap{justify-content:flex-start}}
+
 </style>
 
 <style>
@@ -1465,7 +1486,7 @@ function fpOpenSubcategory(i){
   document.getElementById("fpLeafGroupDescription").textContent=group.desc;
   document.getElementById("fpCrumbLeafGroup").textContent=group.name;
   document.getElementById("fpLeafGrid").innerHTML=group.groups.map((g,j)=>'<button class="fp-subcategory fp-leaf-card" onclick="fpOpenGeometryGroup('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><span class="geo-caption"><b>'+g.name+'</b><span>↗</span></span><small>'+g.desc+'</small></button>').join("");
-  fpShowLevel(3);fpAttachGeometryStats("fpLevel3",group.groups);return;
+  fpShowLevel(3);fpAttachGeometryStats("fpLevel3",group.groups,{category:group.name,level:"groups"});return;
  }
  const d=fpData[fpCategory],item=d.items[i],leaves=(fpLeafData[fpCategory]||[])[i]||[];
  document.getElementById("fpBackToSubcategory").textContent=item[0];
@@ -1481,7 +1502,7 @@ function fpOpenGeometryGroup(i){
  document.getElementById("fpCasesTitle").textContent=group.name;
  document.getElementById("fpCasesDescription").textContent=group.desc;
  document.getElementById("fpCasesGrid").innerHTML=group.types.map((t,j)=>'<button class="fp-case-card" onclick="fpOpenCase('+j+')"><div class="geo-thumb">'+fpGeometryTypeThumb(j)+'</div><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join("");
- fpShowLevel(4);fpAttachGeometryStats("fpLevel4",group.types.map(t=>({name:t[0]})));
+ fpShowLevel(4);fpAttachGeometryStats("fpLevel4",group.types.map(t=>({name:t[0]})),{category:geometryHierarchy[geometryGroupIndex].name,parent:group.name,level:"types"});
 }
 function fpOpenItem(i){
  window.fpCurrentLeafIndex=i;
@@ -1565,21 +1586,67 @@ function showPaletteBuildingsOnMap(){
 }
 
 
-function fpAttachGeometryStats(levelId,items){
+function fpGeometryStatsConfig(name,context){
+ const category=context.category||"";
+ const parent=context.parent||name;
+ if(category==="Opening"){
+  return [
+   {label:"類型比例",kind:"donut",data:[["單一開口",42],["多重開口",58]]},
+   {label:"地區分布",kind:"bar",data:[["台北",22],["新北",18],["台中",20],["台南",21],["高雄",19]]}
+  ];
+ }
+ if(category==="Facade"){
+  if(parent==="外凸"||name.includes("裝飾")||name.includes("外凸")) return null;
+  if(parent==="陽台"||name.includes("陽台")){
+   return [
+    {label:"配置比例",kind:"donut",data:[["連續陽台",62],["局部陽台",38]]},
+    {label:"欄杆形式",kind:"bar",data:[["水平欄杆",48],["垂直欄杆",32],["實牆欄板",20]]}
+   ];
+  }
+  if(parent==="立面"||name.includes("立面")||name.includes("框架")){
+   return [
+    {label:"分割方式",kind:"donut",data:[["水平分割",44],["垂直分割",31],["網格框架",25]]},
+    {label:"立面構成",kind:"bar",data:[["帶狀構成",35],["框架構成",40],["開口主導",25]]}
+   ];
+  }
+ }
+ return null;
+}
+function fpRenderGeometryStatChart(config){
+ if(!config)return "";
+ const max=Math.max(...config.data.map(d=>d[1]),1);
+ if(config.kind==="donut"){
+  let cursor=0;
+  const stops=config.data.map(d=>{const start=cursor;cursor+=d[1];return "#555 "+start+"% "+cursor+"%";}).join(",");
+  return '<div class="geometry-stat-donut-wrap"><div class="geometry-stat-donut" style="background:conic-gradient('+stops+')"><span>比例</span></div><div class="geometry-stat-legend">'+config.data.map((d,i)=>'<div><i style="opacity:'+(1-i*.22)+'"></i><span>'+d[0]+'</span><b>'+d[1]+'%</b></div>').join("")+'</div></div>';
+ }
+ return '<div class="geometry-stat-bars">'+config.data.map((d,i)=>'<div class="geometry-stat-bar-row"><span>'+d[0]+'</span><div><i style="width:'+(d[1]/max*100)+'%;opacity:'+(1-i*.12)+'"></i></div><b>'+d[1]+'%</b></div>').join("")+'</div>';
+}
+function fpAttachGeometryStats(levelId,items,context={}){
  const level=document.getElementById(levelId);if(!level)return;
  let panel=level.querySelector(".geometry-hover-stats");
  if(!panel){panel=document.createElement("aside");panel.className="geometry-hover-stats";level.appendChild(panel);}
  const show=(item,index)=>{
-  const sets=[[18,14,22,31,15],[21,12,19,29,19],[16,18,24,27,15],[13,17,25,30,15]];
-  const values=sets[index%sets.length],regions=["台北","新北","台中","台南","高雄"];
-  panel.innerHTML='<div class="smallcaps">REGIONAL DISTRIBUTION / DEMO</div><h3>'+item.name+'</h3>'+regions.map((r,j)=>'<div class="geometry-region-row"><span>'+r+'</span><span>'+values[j]+'%</span><i><b style="width:'+values[j]+'%"></b></i></div>').join("")+'<p class="demo-note">比例為介面示意，非實地調查統計。</p>';
-  panel.classList.add("visible");
+  const name=item.name||String(item);
+  const tabs=fpGeometryStatsConfig(name,context);
+  if(!tabs){panel.innerHTML="";panel.classList.remove("visible");panel.style.display="none";return;}
+  panel.style.display="";
+  let active=0;
+  const render=()=>{
+   panel.innerHTML='<div class="smallcaps">TYPE DISTRIBUTION / DEMO</div><h3>'+name+'</h3><div class="geometry-stat-tabs">'+tabs.map((tab,i)=>'<button type="button" class="'+(i===active?'active':'')+'" data-stat-index="'+i+'">'+tab.label+'</button>').join("")+'</div><div class="geometry-stat-chart">'+fpRenderGeometryStatChart(tabs[active])+'</div><p class="demo-note">圖表為介面示意數據，非實地調查結果；正式資料建置後再替換。</p>';
+   panel.querySelectorAll("[data-stat-index]").forEach(button=>button.addEventListener("click",()=>{active=Number(button.dataset.statIndex);render();}));
+   panel.classList.add("visible");
+  };
+  render();
  };
  const cards=level.querySelectorAll(".fp-subcategory,.fp-case-card");
- cards.forEach((card,i)=>{card.addEventListener("mouseenter",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));card.addEventListener("focus",()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i));});
+ cards.forEach((card,i)=>{
+  const activate=()=>show(items[i]||{name:card.innerText.trim().split("\n")[0]},i);
+  card.addEventListener("mouseenter",activate);
+  card.addEventListener("focus",activate);
+ });
  if(items.length)show(items[0],0);
 }
-
 /* Geometry's final hierarchy: category -> group -> type family -> concrete type -> detail. */
 const geometryVariantSets={
  "單一開口":[
