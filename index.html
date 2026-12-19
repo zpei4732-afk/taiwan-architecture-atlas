@@ -566,6 +566,7 @@ function initNetwork(){
    b.material.transparent=true;
   });
   const panel=document.getElementById('selectionPanel');panel.classList.add('visible');
+  positionSelectionPanel(i);
   document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];
   const related=relatedIndices(i);
   const combinations=palettes.map((p,index)=>({p,index})).filter(x=>x.p.colors.includes(hexes[i]));
@@ -618,7 +619,26 @@ function initNetwork(){
   camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
  });
 }
-function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
+function positionSelectionPanel(i){
+ const panel=document.getElementById('selectionPanel');
+ const canvas=document.getElementById('network');
+ if(!panel||!canvas||!camera||!balls[i])return;
+ const point=balls[i].position.clone().project(camera);
+ const x=(point.x*.5+.5)*canvas.clientWidth;
+ const y=(-point.y*.5+.5)*canvas.clientHeight;
+ const side=x<canvas.clientWidth/2?'right':'left';
+ panel.classList.toggle('panel-left',side==='left');
+ panel.classList.toggle('panel-right',side==='right');
+ panel.style.left=side==='left'?'18px':'auto';
+ panel.style.right=side==='right'?'18px':'auto';
+ requestAnimationFrame(()=>{
+  const h=panel.offsetHeight;
+  const top=Math.max(18,Math.min(canvas.clientHeight-h-18,y-h/2));
+  panel.style.top=top+'px';
+  panel.style.bottom='auto';
+ });
+}
+function closeSelection(){const p=document.getElementById('selectionPanel');if(p){p.classList.remove('visible');p.classList.remove('panel-left','panel-right');p.style.left='';p.style.right='';p.style.top='';p.style.bottom='';}relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
 buildPaletteList();
 
 const mapSvg=document.getElementById('twmap');
@@ -779,3 +799,13 @@ function fpBackToCategory(){fpOpenCategory(fpCategory);}
 // FORM & PATTERN 已整合至地區頁的形態視圖。
 </script>
 </body></html>
+
+/* Color relationship panel: open opposite the selected node */
+#color .layout{position:relative;display:block}
+#color .canvasbox{width:100%}
+#color .side{left:auto;right:18px;top:18px;width:min(310px,calc(100% - 36px))}
+#color .side.panel-left{left:18px;right:auto}
+#color .side.panel-right{left:auto;right:18px}
+@media(max-width:760px){
+ #color .side{left:10px!important;right:10px!important;top:auto!important;bottom:16px!important;width:calc(100% - 20px);max-height:48%}
+}
