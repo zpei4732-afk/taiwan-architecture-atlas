@@ -274,6 +274,35 @@ button:focus-visible{outline-color:#555555}
  .landing-path:last-child{border-bottom:0}
  .landing-path-content em{margin-top:10px;max-width:none}
 }
+
+/* Direct-entry landing: choices visible immediately */
+#home{min-height:calc(100vh - 64px);display:none;align-items:flex-start;justify-content:center;padding:clamp(28px,6vh,64px) 24px 40px}
+#home.active{display:flex}
+.landing-intro{width:min(820px,100%)}
+.landing-heading{margin-bottom:clamp(22px,4vh,42px)}
+.landing-heading>span{font-size:10px;letter-spacing:.14em;color:#92918b}
+.landing-heading h1{font-size:clamp(28px,4vw,40px);font-weight:400;letter-spacing:.04em;margin:14px 0 5px;color:#292a28}
+.landing-heading p{font-size:13px;color:#77766f;margin:0}
+.landing-paths{display:flex;flex-direction:column;border-top:1px solid #d9d8d2}
+.landing-path{appearance:none;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #d9d8d2;padding:20px 4px;display:grid;grid-template-columns:42px 1fr 24px;gap:16px;align-items:center;color:#292a28;cursor:pointer;min-height:104px}
+.landing-path-no{font-size:11px;letter-spacing:.12em;color:#99968e}
+.landing-path-content{display:grid;grid-template-columns:minmax(120px, .7fr) 1fr;grid-template-rows:auto auto;align-items:baseline;column-gap:18px}
+.landing-path-content b{font-size:clamp(21px,2.5vw,27px);font-weight:400;letter-spacing:.04em;grid-column:1;grid-row:1}
+.landing-path-content small{font-size:9px;letter-spacing:.15em;color:#99968e;grid-column:1;grid-row:2;margin-top:3px}
+.landing-path-content em{font-style:normal;font-size:12px;line-height:1.7;color:#77766f;grid-column:2;grid-row:1/3}
+.landing-path-arrow{font-size:18px;color:#77766f;transition:transform .2s}
+.landing-path:hover .landing-path-arrow{transform:translate(3px,-3px)}
+.landing-path:hover .landing-path-content b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+@media(max-width:760px){
+ #home{min-height:calc(100vh - 58px);padding:30px 22px 34px}
+ .landing-heading{margin-bottom:24px}
+ .landing-heading h1{font-size:29px;margin-top:12px}
+ .landing-path{min-height:94px;padding:17px 0;grid-template-columns:28px 1fr 20px;gap:10px}
+ .landing-path-content{grid-template-columns:1fr;grid-template-rows:auto auto auto;row-gap:2px}
+ .landing-path-content b{font-size:22px;grid-column:1;grid-row:1}
+ .landing-path-content small{grid-column:1;grid-row:2;margin-top:1px}
+ .landing-path-content em{grid-column:1;grid-row:3;font-size:11px;margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -281,16 +310,11 @@ button:focus-visible{outline-color:#555555}
 <main>
 <section id="home" class="view active">
  <div class="landing-intro">
-  <div class="landing-eyebrow">AN ATLAS OF TAIWAN'S BUILT ENVIRONMENT</div>
-  <div class="landing-main">
-   <div class="landing-mark"><span>TAIWAN</span><span>ARCHITECTURE</span><span>ATLAS.</span></div>
-   <div class="landing-copy"><h1>從不同角度，<br>重新閱讀台灣建築。</h1><p>從地方分布、建築色彩到形態與圖樣，選擇一條觀察路徑，發現台灣日常環境中的建築語彙。</p></div>
-  </div>
-  <div class="landing-path-label"><span>CHOOSE A WAY TO EXPLORE</span><span>三種探索入口</span></div>
+  <div class="landing-heading"><span>TAIWAN ARCHITECTURE ATLAS</span><h1>探索台灣建築</h1><p>選擇一種方式，開始探索。</p></div>
   <div class="landing-paths">
-   <button class="landing-path" onclick="openView('color')"><span class="landing-path-no">01</span><span class="landing-path-content"><b>色彩</b><small>COLOR</small><em>從顏色與材質出發，觀察建築表面的色彩組合。</em></span><span class="landing-path-arrow">↗</span></button>
-   <button class="landing-path" onclick="openView('region')"><span class="landing-path-no">02</span><span class="landing-path-content"><b>地區</b><small>REGION</small><em>從台灣地圖出發，探索不同地方的建築特色。</em></span><span class="landing-path-arrow">↗</span></button>
-   <button class="landing-path" onclick="openView('shape')"><span class="landing-path-no">03</span><span class="landing-path-content"><b>形態與圖樣</b><small>FORM &amp; PATTERN</small><em>從幾何、紋理、排列與裝飾，閱讀建築的形式語彙。</em></span><span class="landing-path-arrow">↗</span></button>
+   <button class="landing-path" onclick="openView('color')"><span class="landing-path-no">01</span><span class="landing-path-content"><b>色彩</b><small>COLOR</small><em>從建築的顏色與材質開始</em></span><span class="landing-path-arrow">↗</span></button>
+   <button class="landing-path" onclick="openView('region')"><span class="landing-path-no">02</span><span class="landing-path-content"><b>地區</b><small>REGION</small><em>從台灣各地尋找建築特色</em></span><span class="landing-path-arrow">↗</span></button>
+   <button class="landing-path" onclick="openView('shape')"><span class="landing-path-no">03</span><span class="landing-path-content"><b>形態與圖樣</b><small>FORM &amp; PATTERN</small><em>從形狀、紋理與裝飾觀察</em></span><span class="landing-path-arrow">↗</span></button>
   </div>
  </div>
 </section>
