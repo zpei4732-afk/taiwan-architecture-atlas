@@ -333,6 +333,9 @@ button:focus-visible{outline-color:#555555}
 .landing-menu{position:absolute;z-index:2;left:clamp(28px,8vw,120px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .landing-choice{border:0;background:none;padding:3px 0;color:rgba(35,35,32,.48);font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;line-height:1.25;cursor:pointer;transition:color .2s,transform .25s}
 .landing-choice:hover,.landing-choice.is-selected{color:#22221f;transform:translateX(5px)}
+.landing-choice-shape{display:flex;align-items:center;gap:18px}
+.landing-choice-shape svg{width:86px;height:52px;opacity:.72;flex:none}
+.landing-choice-shape:hover svg,.landing-choice-shape.is-selected svg{opacity:1}
 .landing-detail{position:absolute;z-index:2;left:clamp(280px,40vw,570px);top:50%;transform:translateY(-50%);width:min(300px,32vw);padding:20px 0 20px 22px;border-left:1px solid rgba(40,40,36,.45);opacity:0;pointer-events:none;transition:opacity .2s}.landing-detail.is-revealed{opacity:1;pointer-events:auto}
 .landing-detail p{font-size:13px;line-height:2;color:#45443f;margin:0 0 20px}
 .landing-detail button{border:0;border-bottom:1px solid #77756e;background:none;padding:0 0 7px;color:#292925;font-size:12px;letter-spacing:.08em;cursor:pointer}
@@ -344,6 +347,8 @@ button:focus-visible{outline-color:#555555}
  .landing-visual:after{background:linear-gradient(180deg,rgba(248,247,243,.80) 0%,rgba(248,247,243,.66) 42%,rgba(248,247,243,.88) 100%)}
  .landing-menu{left:26px;top:34%;transform:translateY(-50%);gap:12px}
  .landing-choice{font-size:34px}
+ .landing-choice-shape{gap:14px}
+ .landing-choice-shape svg{width:72px;height:44px}
  .landing-detail{left:28px;right:28px;top:auto;bottom:74px;transform:none;width:auto;padding:14px 0 0;border-left:0;border-top:1px solid rgba(40,40,36,.45)}
  .landing-detail p{font-size:12px;line-height:1.85;margin-bottom:12px;max-width:320px}
  .landing-index{left:28px;bottom:24px;font-size:8px}
@@ -360,7 +365,17 @@ button:focus-visible{outline-color:#555555}
   <div class="landing-menu" aria-label="探索方式">
    <button class="landing-choice is-selected" data-choice="color" type="button" onclick="landingChoose('color',true)" onmouseenter="landingChoose('color',false)" onfocus="landingChoose('color',false)">色彩</button>
    <button class="landing-choice" data-choice="region" type="button" onclick="landingChoose('region',true)" onmouseenter="landingChoose('region',false)" onfocus="landingChoose('region',false)">地區</button>
-   
+   <button class="landing-choice landing-choice-shape" data-choice="shape" type="button" onclick="landingChoose('shape',true)" onmouseenter="landingChoose('shape',false)" onfocus="landingChoose('shape',false)">
+    <span>形態</span>
+    <svg viewBox="0 0 112 66" aria-hidden="true" focusable="false">
+     <g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 57V22L56 7l48 15v35M4 57h104M14 25l42-13 42 13M18 29h76M18 29v28m76-28v28"/>
+      <path d="M25 34h14v23H25zM46 34h20v23H46zM73 34h14v23H73z"/>
+      <path d="M29 38h6m-6 5h6m-6 5h6m-6 5h6M51 39h10m-10 5h10m-10 5h10m-10 5h10M77 38h6m-6 5h6m-6 5h6m-6 5h6"/>
+      <path d="M8 22l48-15 48 15M4 61h104"/>
+     </g>
+    </svg>
+   </button>
   </div>
   <aside class="landing-detail" id="landingDetail" aria-live="polite">
    <p id="landingDescription"></p>
@@ -449,7 +464,8 @@ let scene,camera,renderer,raycaster,mouse,balls=[],selected=-1,anim,relationLine
 
 const landingChoices={
  color:{description:'從建築的色彩、材質與表面，發現台灣日常環境中的色彩組合。',image:'https://www.fountain.org.tw/upload/repository/b503cae7eeb0c930c64b222c08b1fda6image_normal.jpg',alt:'台灣公共建築的釉面磚與裝飾色彩'},
- region:{description:'從地區出發，在色彩與形態兩種視圖之間切換，觀察不同地方的建築樣貌。',image:'https://newtaipei.travel/content/images/attractions/25199/1920x1080_attractions-image-ednhaec4nekngjgcawb2gw.jpg',alt:'台灣街區的建築立面與街道'}
+ region:{description:'從地區出發，在色彩與形態兩種視圖之間切換，觀察不同地方的建築樣貌。',image:'https://newtaipei.travel/content/images/attractions/25199/1920x1080_attractions-image-ednhaec4nekngjgcawb2gw.jpg',alt:'台灣街區的建築立面與街道'},
+ shape:{description:'從建築開口、立面幾何、材質紋理、排列圖樣與裝飾構件，探索台灣建築的 FORM & PATTERN。',image:'',alt:'建築立面簡潔線稿'}
 };
 window.landingCurrent=null;
 let landingTapKey=null;
@@ -463,8 +479,8 @@ function landingChoose(key,clicked){
  window.landingCurrent=key;
  document.querySelectorAll('.landing-choice').forEach(b=>b.classList.toggle('is-selected',b.dataset.choice===key));
  const visual=document.getElementById('landingVisual');
- visual.style.backgroundImage='url("'+item.image+'")';
- visual.classList.add('is-visible');
+ visual.style.backgroundImage=item.image?'url("'+item.image+'")':'none';
+ visual.classList.toggle('is-visible',!!item.image);
  visual.setAttribute('aria-label',item.alt);
  document.getElementById('landingDescription').textContent=item.description;
  document.getElementById('landingDetail').classList.add('is-revealed');
