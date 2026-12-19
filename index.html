@@ -303,19 +303,49 @@ button:focus-visible{outline-color:#555555}
  .landing-path-content small{grid-column:1;grid-row:2;margin-top:1px}
  .landing-path-content em{grid-column:1;grid-row:3;font-size:11px;margin-top:6px}
 }
+
+/* Minimal, image-led landing experience */
+#home{padding:0;min-height:calc(100vh - 64px);display:none}
+#home.active{display:block}
+.landing-explore{position:relative;min-height:calc(100vh - 64px);overflow:hidden;background:#e8e6e1;color:#252522}
+.landing-visual{position:absolute;inset:0;background-size:cover;background-position:center;transition:background-image .35s ease,opacity .35s ease}
+.landing-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(248,247,243,.94) 0%,rgba(248,247,243,.84) 34%,rgba(248,247,243,.24) 68%,rgba(0,0,0,.06) 100%)}
+.landing-menu{position:absolute;z-index:2;left:clamp(28px,8vw,120px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.landing-choice{border:0;background:none;padding:3px 0;color:rgba(35,35,32,.48);font-size:clamp(30px,4.4vw,56px);font-weight:400;letter-spacing:.04em;line-height:1.25;cursor:pointer;transition:color .2s,transform .25s}
+.landing-choice:hover,.landing-choice.is-selected{color:#22221f;transform:translateX(5px)}
+.landing-detail{position:absolute;z-index:2;left:clamp(280px,40vw,570px);top:50%;transform:translateY(-50%);width:min(300px,32vw);padding:20px 0 20px 22px;border-left:1px solid rgba(40,40,36,.45);opacity:1;transition:opacity .2s}
+.landing-detail p{font-size:13px;line-height:2;color:#45443f;margin:0 0 20px}
+.landing-detail button{border:0;border-bottom:1px solid #77756e;background:none;padding:0 0 7px;color:#292925;font-size:12px;letter-spacing:.08em;cursor:pointer}
+.landing-detail button span{padding-left:14px}
+.landing-index{position:absolute;z-index:2;left:clamp(28px,8vw,120px);bottom:26px;font-size:9px;letter-spacing:.16em;color:rgba(35,35,32,.58)}
+@media(max-width:760px){
+ #home{min-height:calc(100vh - 58px)}
+ .landing-explore{min-height:calc(100vh - 58px)}
+ .landing-visual:after{background:linear-gradient(180deg,rgba(248,247,243,.80) 0%,rgba(248,247,243,.66) 42%,rgba(248,247,243,.88) 100%)}
+ .landing-menu{left:26px;top:34%;transform:translateY(-50%);gap:12px}
+ .landing-choice{font-size:34px}
+ .landing-detail{left:28px;right:28px;top:auto;bottom:74px;transform:none;width:auto;padding:14px 0 0;border-left:0;border-top:1px solid rgba(40,40,36,.45)}
+ .landing-detail p{font-size:12px;line-height:1.85;margin-bottom:12px;max-width:320px}
+ .landing-index{left:28px;bottom:24px;font-size:8px}
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">FORM &amp; PATTERN</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
 <section id="home" class="view active">
- <div class="landing-intro">
-  <div class="landing-heading"><span>TAIWAN ARCHITECTURE ATLAS</span><h1>探索台灣建築</h1><p>選擇一種方式，開始探索。</p></div>
-  <div class="landing-paths">
-   <button class="landing-path" onclick="openView('color')"><span class="landing-path-no">01</span><span class="landing-path-content"><b>色彩</b><small>COLOR</small><em>從建築的顏色與材質開始</em></span><span class="landing-path-arrow">↗</span></button>
-   <button class="landing-path" onclick="openView('region')"><span class="landing-path-no">02</span><span class="landing-path-content"><b>地區</b><small>REGION</small><em>從台灣各地尋找建築特色</em></span><span class="landing-path-arrow">↗</span></button>
-   <button class="landing-path" onclick="openView('shape')"><span class="landing-path-no">03</span><span class="landing-path-content"><b>形態與圖樣</b><small>FORM &amp; PATTERN</small><em>從形狀、紋理與裝飾觀察</em></span><span class="landing-path-arrow">↗</span></button>
+ <div class="landing-explore" id="landingExplore">
+  <div class="landing-visual" id="landingVisual" role="img" aria-label="台灣建築影像"></div>
+  <div class="landing-menu" aria-label="探索方式">
+   <button class="landing-choice is-selected" data-choice="color" type="button" onclick="landingChoose('color',true)" onmouseenter="landingChoose('color',false)" onfocus="landingChoose('color',false)">色彩</button>
+   <button class="landing-choice" data-choice="region" type="button" onclick="landingChoose('region',true)" onmouseenter="landingChoose('region',false)" onfocus="landingChoose('region',false)">地區</button>
+   <button class="landing-choice" data-choice="shape" type="button" onclick="landingChoose('shape',true)" onmouseenter="landingChoose('shape',false)" onfocus="landingChoose('shape',false)">形態與圖樣</button>
   </div>
+  <aside class="landing-detail" id="landingDetail" aria-live="polite">
+   <p id="landingDescription">從建築的色彩、材質與表面，發現台灣日常環境中的色彩組合。</p>
+   <button type="button" onclick="openView(window.landingCurrent || 'color')">進入探索 <span>↗</span></button>
+  </aside>
+  <div class="landing-index">TAIWAN ARCHITECTURE ATLAS</div>
  </div>
 </section>
 
@@ -380,6 +410,25 @@ const palettes=[
 const names=['砂岩米','磁磚綠','磚紅','水泥灰','奶油黃','深海藍','純白','墨黑'];
 const hexes=['#B8A48B','#718778','#A95E4B','#888983','#D6C18E','#526B7C','#E9E6DC','#353638'];
 let scene,camera,renderer,raycaster,mouse,balls=[],selected=-1,anim,relationLines=[];
+
+const landingChoices={
+ color:{description:'從建築的色彩、材質與表面，發現台灣日常環境中的色彩組合。',image:'https://www.fountain.org.tw/upload/repository/b503cae7eeb0c930c64b222c08b1fda6image_normal.jpg',alt:'台灣公共建築的釉面磚與裝飾色彩'},
+ region:{description:'從北到南、從城市到街區，沿著地圖探索不同地方的建築樣貌。',image:'https://newtaipei.travel/content/images/attractions/25199/1920x1080_attractions-image-ednhaec4nekngjgcawb2gw.jpg',alt:'台灣街區的建築立面與街道'},
+ shape:{description:'觀察建築的幾何、開口、紋理、排列與裝飾，理解形式如何組成。',image:'https://yongyu.tw/upfiles/1748491193_W5.jpg',alt:'台灣建築外牆磁磚的排列與紋理'}
+};
+window.landingCurrent='color';
+function landingChoose(key,clicked){
+ const item=landingChoices[key];if(!item)return;
+ window.landingCurrent=key;
+ document.querySelectorAll('.landing-choice').forEach(b=>b.classList.toggle('is-selected',b.dataset.choice===key));
+ const visual=document.getElementById('landingVisual');
+ visual.style.backgroundImage='url("'+item.image+'")';
+ visual.setAttribute('aria-label',item.alt);
+ document.getElementById('landingDescription').textContent=item.description;
+ const detail=document.getElementById('landingDetail');
+ detail.classList.toggle('is-revealed',!!clicked);
+}
+
 function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');const colorViews=['color','palettes','paletteDetail'];document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection()}
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
