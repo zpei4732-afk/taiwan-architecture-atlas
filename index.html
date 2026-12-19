@@ -1394,7 +1394,50 @@ const geometryVariantSets={
   {name:"連續窗洞・轉角延續",desc:"窗洞排列延伸至建築轉角。"}
  ]
 };
+
 let geometryVariantIndex=0;
+geometryVariantSets["置中矩形窗"]=[
+ {name:"置中方窗・單扇",desc:"單一方形窗扇置於開間中央。"},
+ {name:"置中矩形窗・雙扇",desc:"中央窗洞內以中梃分成兩扇。"}
+];
+geometryVariantSets["偏心窗洞"]=[
+ {name:"偏心窗洞・左側配置",desc:"窗洞靠近立面左側，形成不對稱留白。"},
+ {name:"偏心窗洞・右側配置",desc:"窗洞靠近立面右側，形成不對稱留白。"}
+];
+geometryVariantSets["橫向長窗"]=[
+ {name:"橫向長窗・單一窗帶",desc:"連續玻璃面形成單一水平窗帶。"},
+ {name:"橫向長窗・分格窗帶",desc:"水平長窗以中梃分成多個窗格。"}
+];
+geometryVariantSets["雙開口等距排列"]=[
+ {name:"雙窗等距・同尺寸",desc:"兩個相同尺寸窗洞等距並列。"},
+ {name:"雙窗等距・不同尺寸",desc:"兩個不同尺寸窗洞維持相同中心距。"}
+];
+geometryVariantSets["高低錯置開口"]=[
+ {name:"高低錯置・左右配置",desc:"左右窗洞位於不同高度。"},
+ {name:"高低錯置・上下配置",desc:"開口以垂直方向錯位排列。"}
+];
+geometryVariantSets["連續陽台"]=[
+ {name:"連續陽台・水平欄杆",desc:"陽台沿多個開間連續，欄杆以水平線條構成。"},
+ {name:"連續陽台・垂直欄杆",desc:"連續陽台搭配垂直分割欄杆。"},
+ {name:"連續陽台・實牆欄板",desc:"以連續實牆欄板形成水平帶狀立面。"}
+];
+geometryVariantSets["局部陽台"]=[
+ {name:"局部陽台・單開間",desc:"陽台集中於單一開間。"},
+ {name:"局部陽台・交錯配置",desc:"陽台在不同樓層交錯出現。"}
+];
+geometryVariantSets["水平分割立面"]=[
+ {name:"水平分割・樓板線",desc:"樓板線形成清楚的水平層次。"},
+ {name:"水平分割・裝飾帶",desc:"以外加水平裝飾帶切分立面。"}
+];
+geometryVariantSets["垂直分割立面"]=[
+ {name:"垂直分割・柱列",desc:"柱列或垂直框架形成主要節奏。"},
+ {name:"垂直分割・窗間牆",desc:"窗間牆以重複垂直比例分割立面。"}
+];
+geometryVariantSets["框架式立面"]=[
+ {name:"框架立面・單層框",desc:"外框包覆單一立面開口區域。"},
+ {name:"框架立面・重複框格",desc:"多組框格沿立面重複排列。"}
+];
+
 
 let geometrySubgroupIndex=0,geometryFamilyIndex=0;
 function fpOpenGeometryGroup(i){
