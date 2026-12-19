@@ -502,7 +502,47 @@ button:focus-visible{outline-color:#555555}
 .geometry-visual-tabs{display:flex;gap:8px;margin-bottom:16px}.geometry-visual-tabs button{border:1px solid #ddd;background:transparent;padding:8px 14px;font:inherit;cursor:pointer}.geometry-visual-tabs button.active{background:#222;color:#fff;border-color:#222}.geometry-photo-placeholder{min-height:300px;background:#f1f0ec;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#777;gap:12px}.geometry-photo-placeholder p{margin:0;color:#333}.geometry-photo-placeholder small{font-size:11px}
 @media(max-width:700px){#geometry #fpSubcategories{grid-template-columns:1fr;justify-items:center}}
 </style>
-</head>
+
+<style>
+.region-atlas-tabs{display:flex;gap:8px;border-bottom:1px solid #e5e5e0;padding:10px 0 14px;margin:8px 0 24px}
+.region-atlas-tabs button{background:none;border:1px solid #ddd;padding:9px 20px;font-size:12px}
+.region-atlas-tabs button.active{background:#252725;color:white;border-color:#252725}
+.region-atlas-overview{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding:24px 0 34px;border-bottom:1px solid #e5e5e0}
+.region-atlas-overview h3,.region-atlas-section h3{font:clamp(24px,3vw,34px) Georgia,"Noto Serif TC",serif;font-weight:400;margin:10px 0}
+.region-atlas-overview p,.region-atlas-section>p{font-size:13px;line-height:1.8;color:#777;max-width:650px}
+.region-stat-button{white-space:nowrap;border:1px solid #ddd;padding:12px 16px}
+.region-atlas-section{padding:28px 0;border-bottom:1px solid #e5e5e0}
+.region-atlas-section-head{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:18px}
+.region-atlas-section-head p{font-size:12px;color:#888}
+.region-atlas-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.region-atlas-card,.region-atlas-building{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid #e4e4df;background:#fff;padding:14px;gap:8px;min-width:0}
+.region-atlas-card>b,.region-atlas-building>b{font-size:14px;font-weight:500}
+.region-atlas-card small,.region-atlas-building small{font-size:11px;color:#888;line-height:1.6}
+.region-atlas-card>span,.region-atlas-building>span{font-size:11px;margin-top:6px}
+.region-atlas-swatches{display:flex;width:100%;height:54px;overflow:hidden}
+.region-atlas-swatches i{flex:1}
+.region-atlas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.region-atlas-list-item{display:flex;justify-content:space-between;gap:16px;text-align:left;background:none;border:0;border-bottom:1px solid #e5e5e0;padding:16px 0}
+.region-atlas-list-item span:first-child{display:flex;flex-direction:column;gap:5px}
+.region-atlas-list-item b{font-size:13px;font-weight:500}
+.region-atlas-list-item small{font-size:11px;color:#888;line-height:1.6}
+.region-atlas-case-preview{display:flex;gap:24px;align-items:center;padding:24px 0}
+.region-atlas-case-preview .region-atlas-swatches{max-width:260px}
+.region-atlas-building-thumb{height:115px;width:100%;display:flex;overflow:hidden;background:#eee}
+.region-atlas-building-thumb i{flex:1}
+.region-atlas-chart-layout{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:center;margin:24px 0}
+#regionAtlasPie{width:100%;max-width:280px;overflow:visible}
+#regionAtlasPie path{cursor:pointer;transition:opacity .15s;outline:none}
+#regionAtlasPie path:hover,#regionAtlasPie path:focus{stroke:#222;stroke-width:3;opacity:.85}
+#regionAtlasPieInfo{border-left:1px solid #ddd;padding:18px 24px;min-height:180px}
+#regionAtlasPieInfo h4{font-size:20px;font-weight:500;margin:10px 0}
+#regionAtlasPieInfo p{font-size:12px;color:#777;line-height:1.7}
+.region-atlas-stat-number{font:38px Georgia,serif;margin:8px 0}
+.region-atlas-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.region-atlas-legend button{display:flex;align-items:center;gap:9px;text-align:left;background:none;border:0;padding:8px;font-size:12px}
+.region-atlas-legend i{width:12px;height:12px;display:inline-block;flex:none}
+@media(max-width:700px){.region-atlas-overview,.region-atlas-section-head{display:block}.region-stat-button{margin-top:14px}.region-atlas-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.region-atlas-list{grid-template-columns:1fr}.region-atlas-chart-layout{grid-template-columns:1fr}.region-atlas-chart-layout svg{max-width:230px;margin:auto}#regionAtlasPieInfo{border-left:0;border-top:1px solid #ddd;padding:18px 0}}
+</style></head>
 <body>
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">形態</button><button data-view="geometry" onclick="openView('geometry')">Geometry</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
@@ -546,7 +586,7 @@ button:focus-visible{outline-color:#555555}
  <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">地區分布</button></div>
  <div class="viewhead"><div><div class="kicker">02 / GEOGRAPHICAL INDEX</div><h2>地方建築圖譜</h2></div><p>以縣市作為入口，切換觀察各地的建築色彩，或開口、材質、排列與裝飾形式。</p></div>
  <div class="mapwrap"><div class="map-controls"><div class="map-mode-switch" role="group" aria-label="地圖資料視圖"><button type="button" class="active" data-map-mode="color" aria-pressed="true" onclick="setRegionMode('color')"><span aria-hidden="true">◉</span> 色彩</button><button type="button" data-map-mode="form" aria-pressed="false" onclick="setRegionMode('form')"><span aria-hidden="true">▦</span> 形態</button></div><button type="button" onclick="resetMapView()">← 全台灣</button><span>SCROLL TO ZOOM</span></div><div class="mapgrid"><div id="mapStage"><svg id="twmap" viewBox="0 0 600 760" role="img" aria-label="台灣縣市色彩分布示意圖">
- <path d="M355 28 L390 62 384 105 410 145 396 190 376 230 360 276 340 320 321 365 300 412 277 459 257 508 233 555 212 602 185 650 151 687 124 677 132 633 153 591 167 548 187 505 203 462 222 417 244 370 266 321 286 274 303 226 318 179 324 128 330 83Z" fill="#fff" stroke="#777" stroke-width="1.6"/>
+ <path id="mainlandOutline" d="M355 28 L390 62 384 105 410 145 396 190 376 230 360 276 340 320 321 365 300 412 277 459 257 508 233 555 212 602 185 650 151 687 124 677 132 633 153 591 167 548 187 505 203 462 222 417 244 370 266 321 286 274 303 226 318 179 324 128 330 83Z" fill="#fff" stroke="#777" stroke-width="1.6"/>
  <defs><pattern id="regionTexture" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M-3 12L12 -3M3 15L15 3" stroke="#8b8b84" stroke-width="1" opacity=".48"/><circle cx="3" cy="3" r="1" fill="#8b8b84" opacity=".38"/></pattern></defs>
  <g id="countyShapes">
  <path class="county" data-county="基隆" fill="#fff" d="M356 45l34 17-8 35-34-12z"/><path class="county" data-county="台北" fill="#fff" d="M348 85l39 0-3 38-43-4z"/><path class="county" data-county="新北" fill="#fff" d="M326 119l61 5-12 57-55-13z"/><path class="county" data-county="桃園" fill="#fff" d="M310 166l55 2-8 49-57-3z"/><path class="county" data-county="新竹" fill="#fff" d="M296 214l59 3-9 47-60-5z"/><path class="county" data-county="苗栗" fill="#fff" d="M279 260l67 4-14 50-63-8z"/><path class="county" data-county="台中" fill="#fff" d="M263 307l69 7-17 56-67-8z"/><path class="county" data-county="彰化" fill="#fff" d="M245 362l68 8-17 39-68-6z"/><path class="county" data-county="南投" fill="#fff" d="M299 369l34-3-19 64-38 37-29-37z"/><path class="county" data-county="雲林" fill="#fff" d="M226 404l69 7-19 42-67-4z"/><path class="county" data-county="嘉義" fill="#fff" d="M207 449l68 4-20 47-67-4z"/><path class="county" data-county="台南" fill="#fff" d="M187 496l68 3-20 52-65-4z"/><path class="county" data-county="高雄" fill="#fff" d="M170 548l66 3-26 61-58-10z"/><path class="county" data-county="屏東" fill="#fff" d="M151 600l59 12-24 70-48-8z"/><path class="county" data-county="宜蘭" fill="#fff" d="M373 183l36 13-32 57-37-10z"/><path class="county" data-county="花蓮" fill="#fff" d="M340 245l38 8-60 171-36-16z"/><path class="county" data-county="台東" fill="#fff" d="M282 420l36 8-58 139-35-13z"/>
@@ -890,6 +930,25 @@ function mapDrawLeader(el=mapSelected||mapHover){
  const mid=x1+(x2-x1)*.55;
  mapLeader.innerHTML='<path d="M'+x1+' '+y1+' L'+mid+' '+y1+' L'+mid+' '+y2+' L'+x2+' '+y2+'" fill="none" stroke="#626a70" stroke-width="1.35"/><circle cx="'+x1+'" cy="'+y1+'" r="3" fill="#626a70"/>';
 }
+
+// Whole-main-island outline acts as one regional unit, parallel to county selection.
+const mainlandOutline=document.getElementById("mainlandOutline");
+if(mainlandOutline){
+ mainlandOutline.style.cursor="pointer";
+ mainlandOutline.addEventListener("mouseenter",()=>{
+  if(mapSelected)return;
+  document.getElementById("countyTitle").textContent="台灣本島";
+  document.getElementById("countyText").textContent=regionMode==="color"?"預覽台灣本島整體的色彩概況；點擊後進入本島整體資料。":"預覽台灣本島整體的型態概況；點擊後進入本島整體資料。";
+  document.getElementById("countyPalette").innerHTML='<button class="quiet-link region-explore" onclick="openRegionDetail(\'全台灣本島\')">探索台灣本島 ↗</button>';
+ });
+ mainlandOutline.addEventListener("mouseleave",()=>{
+  if(mapSelected)return;
+  document.getElementById("countyTitle").textContent="選擇一個縣市";
+  document.getElementById("countyText").textContent=regionMode==="color"?"移入縣市預覽，點擊後查看代表色彩組合。":"移入縣市預覽，點擊後查看形態與圖樣觀察項目。";
+  document.getElementById("countyPalette").innerHTML="";
+ });
+ mainlandOutline.addEventListener("click",e=>{e.stopPropagation();openRegionDetail("全台灣本島");});
+}
 document.querySelectorAll('.county').forEach(el=>{
  el.addEventListener('mouseenter',()=>{if(!mapSelected)mapPreview(el);});
  el.addEventListener('mouseleave',()=>{if(!mapSelected){el.classList.remove('hovered');mapHover=null;document.getElementById('countyTitle').textContent='選擇一個縣市';document.getElementById('countyText').textContent=regionMode==='color'?'移入縣市預覽，點擊後查看代表色彩組合。':'移入縣市預覽，點擊後查看形態與圖樣觀察項目。';document.getElementById('countyPalette').innerHTML='';mapDrawLeader(null);}});
@@ -938,7 +997,72 @@ function resetMapView(){
  document.getElementById('countyPalette').innerHTML='';mapLeader.innerHTML='';
 }
 function zoomMapToCounty(el){mapShowCounty(el);}
-function openRegionDetail(name){const idx=Math.max(0,countyNames.indexOf(name))%palettes.length,p=palettes[idx];document.getElementById('regionDetailTitle').textContent=name+'｜地方建築圖譜';document.getElementById('regionDetailName').textContent=name;document.getElementById('regionDetailText').textContent='從一個代表案例開始，逐步整理 '+name+' 的建築色彩、材質與形式特徵。此處目前使用示範資料，尚未代表正式採集結果。';document.getElementById('regionDetailSample').innerHTML='<div class="mini-swatches" style="width:180px;height:42px">'+p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><p class="meta">'+p.name+' · 示範色彩組合</p>';openView('regionDetail');}
+let regionAtlasState={region:"",category:"color",page:"overview",item:null};
+function regionAtlasEscape(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function regionAtlasData(category){
+ if(category==="color")return palettes.map((p,i)=>({id:"color-"+i,name:p.name,desc:p.desc||p.material,colors:p.colors,ratio:p.ratios,kind:"色彩組合",material:p.material,sourceIndex:i}));
+ const groups=typeof fpData!=="undefined"?Object.entries(fpData):[];
+ return groups.flatMap(([key,g])=>g.items.map((it,i)=>({id:key+"-"+i,name:it[0],desc:it[1],kind:key.toUpperCase(),sourceIndex:i,group:key,colors:["#b8a48b","#718778","#888983"]})));
+}
+function regionAtlasTitle(){return regionAtlasState.category==="color"?"色彩":"型態";}
+function regionAtlasSetPage(page,item=null){
+ regionAtlasState.page=page;regionAtlasState.item=item;
+ regionAtlasRender();
+ document.getElementById("regionDetail").scrollTo({top:0,behavior:"smooth"});
+}
+function regionAtlasRender(){
+ const root=document.getElementById("regionDetailSample");if(!root)return;
+ const region=regionAtlasState.region,category=regionAtlasState.category,items=regionAtlasData(category),label=regionAtlasTitle();
+ const item=regionAtlasState.item?items.find(x=>x.id===regionAtlasState.item):null;
+ const note='<p class="demo-note">目前頁面為互動架構示意；案例、比例與地區關聯尚非經實地採集的完整統計資料。</p>';
+ let html='<div class="region-atlas-tabs"><button class="'+(category==="color"?"active":"")+'" onclick="regionAtlasSetCategory(\'color\')">色彩</button><button class="'+(category==="form"?"active":"")+'" onclick="regionAtlasSetCategory(\'form\')">型態</button></div>';
+ if(regionAtlasState.page==="overview"){
+  html+='<div class="region-atlas-overview"><div><div class="smallcaps">'+label+' OVERVIEW / '+regionAtlasEscape(region)+'</div><h3>'+regionAtlasEscape(region)+'的'+label+'概論</h3><p>'+(category==="color"?"從代表案例觀察此地區建築常見的色彩搭配、主輔色關係與材料表現。":"從代表案例觀察此地區建築的開口、立面、材質、排列與裝飾形式。")+'</p>'+note+'</div><button class="quiet-link region-stat-button" onclick="regionAtlasSetPage(\'stats\')">查看統計版本 ↗</button></div>';
+  html+='<div class="region-atlas-section"><div class="region-atlas-section-head"><div><div class="smallcaps">SELECTED CASES / DEMO</div><h3>代表案例</h3><p>先以案例理解此地區的視覺特徵。</p></div></div><div class="region-atlas-cards">'+items.slice(0,3).map(x=>regionAtlasCard(x)).join("")+'</div></div>';
+  html+='<div class="region-atlas-section"><div class="region-atlas-section-head"><div><div class="smallcaps">STATISTICALLY SIGNIFICANT / DEMO</div><h3>較具代表性的'+label+'項目</h3><p>以下項目目前以示意排序呈現，正式版會依採集資料計算。</p></div><button class="quiet-link" onclick="regionAtlasSetPage(\'all\')">顯示全部項目 ↗</button></div><div class="region-atlas-cards">'+items.slice(0,4).map(x=>regionAtlasCard(x)).join("")+'</div></div>';
+ }else if(regionAtlasState.page==="all"){
+  html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'overview\')">← 返回概論</button><div class="smallcaps">ALL '+label.toUpperCase()+' ITEMS</div><h3>'+regionAtlasEscape(region)+'｜全部'+label+'項目</h3><p>選擇項目查看相關建物案例與說明。</p><div class="region-atlas-list">'+items.map(x=>regionAtlasListItem(x)).join("")+'</div>'+note+'</div>';
+ }else if(regionAtlasState.page==="detail"&&item){
+  html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'all\')">← 返回全部項目</button><div class="smallcaps">'+label.toUpperCase()+' ITEM / DETAIL</div><h3>'+regionAtlasEscape(item.name)+'</h3><p>'+regionAtlasEscape(item.desc)+'</p><div class="region-atlas-case-preview">'+regionAtlasSwatches(item)+'<div><b>觀察重點</b><p>'+(category==="color"?"色彩比例、材料表面、光照與立面位置。":"形式特徵、構件關係、重複方式與立面尺度。")+'</p></div></div><button class="quiet-link" onclick="regionAtlasSetPage(\'cases\',\''+item.id+'\')">查看相關建物案例 ↗</button>'+note+'</div>';
+ }else if(regionAtlasState.page==="cases"&&item){
+  html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')">← 返回項目說明</button><div class="smallcaps">BUILDING CASES / DEMO</div><h3>'+regionAtlasEscape(item.name)+'｜建物案例</h3><p>以下案例卡片供展示資料結構；尚未建立可驗證的地區實際建物清單。</p><div class="region-atlas-cards">'+regionAtlasBuildingCards(item).join("")+'</div>'+note+'</div>';
+ }else if(regionAtlasState.page==="stats"){
+  html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'overview\')">← 返回概論</button><div class="smallcaps">REGIONAL DISTRIBUTION / DEMO</div><h3>'+regionAtlasEscape(region)+'｜'+label+'比例統計</h3><p>懸浮圓餅圖區塊查看項目說明，點擊區塊進入案例。</p><div class="region-atlas-chart-layout"><svg id="regionAtlasPie" viewBox="0 0 240 240" role="img" aria-label="項目比例示意圓餅圖"></svg><aside id="regionAtlasPieInfo"><div class="smallcaps">HOVER A SEGMENT</div><h4>選擇一個比例區塊</h4><p>此處顯示項目與代表案例。</p></aside></div><div class="region-atlas-legend">'+items.slice(0,6).map((x,i)=>'<button onmouseenter="regionAtlasPieHover('+i+')" onfocus="regionAtlasPieHover('+i+')" onclick="regionAtlasSetPage(\'cases\',\''+x.id+'\')"><i style="background:'+regionAtlasColor(i)+'"></i>'+regionAtlasEscape(x.name)+'</button>').join("")+'</div>'+note+'</div>';
+ }
+ root.innerHTML=html;
+ if(regionAtlasState.page==="stats")regionAtlasDrawPie(items.slice(0,6));
+}
+function regionAtlasColor(i){return ["#718778","#b8a48b","#a95e4b","#526b7c","#d6c18e","#888983"][i%6];}
+function regionAtlasSwatches(item){const colors=item.colors||["#b8a48b","#718778","#888983"];return '<div class="region-atlas-swatches">'+colors.map(c=>'<i style="background:'+c+'"></i>').join("")+'</div>';}
+function regionAtlasCard(item){return '<button class="region-atlas-card" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')">'+regionAtlasSwatches(item)+'<b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small><span>查看項目 ↗</span></button>';}
+function regionAtlasListItem(item){return '<button class="region-atlas-list-item" onclick="regionAtlasSetPage(\'detail\',\''+item.id+'\')"><span><b>'+regionAtlasEscape(item.name)+'</b><small>'+regionAtlasEscape(item.desc)+'</small></span><span>↗</span></button>';}
+function regionAtlasBuildingCards(item){return [0,1,2].map((n)=>'<button class="region-atlas-building" onclick="regionAtlasBuildingDetail(\''+item.id+'\','+n+')"><div class="region-atlas-building-thumb">'+(item.colors||["#b8a48b","#718778"]).slice(0,3).map(c=>'<i style="background:'+c+'"></i>').join("")+'</div><b>'+regionAtlasEscape(regionAtlasState.region)+'建物案例 '+String(n+1).padStart(2,"0")+'</b><small>'+regionAtlasEscape(item.name)+'｜示意案例</small><span>建物詳細頁 ↗</span></button>');}
+function regionAtlasBuildingDetail(id,n){
+ const item=regionAtlasData(regionAtlasState.category).find(x=>x.id===id);if(!item)return;
+ const root=document.getElementById("regionDetailSample");
+ root.innerHTML='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'cases\',\''+id+'\')">← 返回建物案例</button><div class="smallcaps">BUILDING RECORD / DEMO</div><h3>'+regionAtlasEscape(regionAtlasState.region)+'建物案例 '+String(n+1).padStart(2,"0")+'</h3><p>'+regionAtlasEscape(item.name)+'｜'+regionAtlasEscape(item.desc)+'</p><div class="region-atlas-case-preview">'+regionAtlasSwatches(item)+'<p>建物照片、位置、年代與採集來源欄位預留。</p></div><p class="demo-note">此為示意建物頁，並非已核實的真實建築紀錄。</p></div>';
+}
+function regionAtlasPiePath(cx,cy,r,start,end){const x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end),large=end-start>Math.PI?1:0;return "M"+cx+" "+cy+" L"+x1+" "+y1+" A"+r+" "+r+" 0 "+large+" 1 "+x2+" "+y2+" Z";}
+function regionAtlasDrawPie(items){
+ const svg=document.getElementById("regionAtlasPie");if(!svg)return;
+ const vals=items.map((_,i)=>[30,22,18,13,10,7][i]||5);let a=-Math.PI/2;
+ svg.innerHTML=items.map((x,i)=>{const b=a+Math.PI*2*vals[i]/vals.reduce((u,v)=>u+v,0),path='<path d="'+regionAtlasPiePath(120,120,104,a,b)+'" fill="'+regionAtlasColor(i)+'" stroke="#fff" stroke-width="2" tabindex="0" onmouseenter="regionAtlasPieHover('+i+')" onfocus="regionAtlasPieHover('+i+')" onclick="regionAtlasSetPage(\'cases\',\''+x.id+'\')"><title>'+regionAtlasEscape(x.name)+' '+vals[i]+'%</title></path>';a=b;return path;}).join("");
+ regionAtlasPieHover(0);
+}
+function regionAtlasPieHover(i){
+ const items=regionAtlasData(regionAtlasState.category).slice(0,6),x=items[i];if(!x)return;
+ const vals=[30,22,18,13,10,7],info=document.getElementById("regionAtlasPieInfo");if(!info)return;
+ info.innerHTML='<div class="smallcaps">ITEM / '+(i+1)+'</div><h4>'+regionAtlasEscape(x.name)+'</h4><div class="region-atlas-stat-number">'+vals[i]+'%</div><p>'+regionAtlasEscape(x.desc)+'</p><div class="smallcaps">REPRESENTATIVE CASE</div><p>'+regionAtlasEscape(regionAtlasState.region)+'｜'+regionAtlasEscape(x.name)+'示意案例</p><button class="quiet-link" onclick="regionAtlasSetPage(\'cases\',\''+x.id+'\')">查看案例 ↗</button>';
+}
+function regionAtlasSetCategory(category){regionAtlasState.category=category;regionAtlasState.page="overview";regionAtlasState.item=null;regionAtlasRender();}
+function openRegionDetail(name){
+ regionAtlasState={region:name,category:"color",page:"overview",item:null};
+ document.getElementById("regionDetailTitle").textContent=name+"｜地方建築圖譜";
+ document.getElementById("regionDetailName").textContent=name;
+ document.getElementById("regionDetailText").textContent="以色彩與型態兩個主軸，從代表案例、項目清單到比例統計，逐步認識此地區的建築特徵。";
+ regionAtlasRender();openView("regionDetail");
+}
+
 window.addEventListener('resize',()=>mapDrawLeader());
 
 
