@@ -450,7 +450,7 @@ button:focus-visible{outline-color:#555555}
 .atlas-back-button{position:fixed;left:24px;top:82px;z-index:80;border:1px solid #dededb;background:rgba(255,255,255,.94);padding:8px 13px;color:#333;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(8px)}
 .atlas-home-button{position:fixed;left:24px;bottom:22px;z-index:90;border:1px solid #333;background:#fff;padding:10px 15px;color:#222;font:inherit;font-size:12px;cursor:pointer}
 .atlas-back-button:hover,.atlas-home-button:hover{background:#f2f2ef}
-#shape>.subnav,#geometry>.subnav,#region>.subnav,#palettes>.subnav,#paletteDetail>.subnav{display:none}
+#shape>.subnav,#geometry>.subnav,#region>.subnav,#regionDetail>.subnav,#palettes>.subnav,#paletteDetail>.subnav{display:none}
 #shape .fp-cases-grid,#geometry .fp-cases-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:18px}
 #shape .fp-case-card,#geometry .fp-case-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid #e6e6e2;background:#fff;padding:10px;min-width:0;cursor:pointer}
 .fp-case-card .geo-thumb{height:130px;background:#f4f4f1;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -638,6 +638,7 @@ function atlasBack(){
   const previous=atlasLevelHistory.pop();fpShowLevel(previous,true);atlasUpdateNavigation();return;
  }
  if(active==='paletteDetail'&&fpPaletteReturnContext){returnFromShapePalette();atlasUpdateNavigation();return;}
+ if(active==='region'&&fpBuildingReturnContext){returnFromShapeBuildingMap();atlasUpdateNavigation();return;}
  const previous=atlasViewHistory.pop();
  if(previous){atlasOpenViewBase(previous);if(previous==='shape'||previous==='geometry')atlasLevelHistory=[];}
  else atlasOpenViewBase('home');
@@ -1113,7 +1114,21 @@ function fpOpenCase(i){
 }
 function fpBackToIndex(){fpShowLevel(1);}
 function fpBackToCategory(){fpShowLevel(2);}
+let fpBuildingReturnContext=null;
+function returnFromShapeBuildingMap(){
+ const c=fpBuildingReturnContext;fpBuildingReturnContext=null;
+ if(!c)return;
+ const targetView=c.category==="geometry"?"geometry":"shape";
+ if(atlasViewHistory[atlasViewHistory.length-1]==="region")atlasViewHistory.pop();
+ atlasOpenViewBase(targetView);atlasLevelHistory=[];
+ fpOpenCategory(c.category);
+ if(Number.isInteger(c.item))fpOpenSubcategory(c.item);
+ if(Number.isInteger(c.leaf))fpOpenItem(c.leaf);
+ if(Number.isInteger(c.caseIndex))fpOpenCase(c.caseIndex);
+ atlasUpdateNavigation();
+}
 function openShapeBuildingOnMap(index){
+ fpBuildingReturnContext={category:fpCategory,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
  const b=(fpDemoBuildings[fpCategory]||[])[index];if(!b)return;
  openView('region');setRegionMode('form');
  document.querySelectorAll('.county').forEach(c=>c.classList.remove('selected','hovered'));
