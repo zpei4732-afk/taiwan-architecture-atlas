@@ -462,6 +462,10 @@ button:focus-visible{outline-color:#555555}
 #paletteReturnShape button{border:0;background:none;text-decoration:underline;cursor:pointer;font:inherit}
 @media(max-width:760px){.atlas-back-button{top:74px;left:12px}.atlas-home-button{left:12px;bottom:12px}#shape .fp-cases-grid,#geometry .fp-cases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+#color .color-tools{display:flex;justify-content:flex-end!important}
+#shape .fp-breadcrumb,#geometry .fp-breadcrumb{display:none!important}
+
 </style>
 </head>
 <body>
@@ -484,7 +488,7 @@ button:focus-visible{outline-color:#555555}
 </section>
 
 <section id="color" class="view">
- <div class="color-tools"><button class="quiet-link" onclick="openView('home')">← 返回入口</button><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
+ <div class="color-tools"><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button>
  <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">FLOATING COLORS　·　SELECT ONE TO REVEAL RELATIONS</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COLOR</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">顏色關係與色票目前為示範資料。</div></aside></div>
 </section>
 
@@ -656,7 +660,7 @@ function atlasUpdateNavigation(){
  const home=document.querySelector('.atlas-home-button');if(home)home.hidden=!active||active==='home';
 }
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
-function showPalette(i){const p=palettes[i];const returnButton=document.getElementById('paletteReturnShape');if(returnButton)returnButton.hidden=true;window.currentPaletteIndex=i;document.getElementById('buildingCaseName').textContent='台南街屋立面｜示範案例';document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
+function showPalette(i){fpPaletteReturnContext=null;const p=palettes[i];const returnButton=document.getElementById('paletteReturnShape');if(returnButton)returnButton.hidden=true;window.currentPaletteIndex=i;document.getElementById('buildingCaseName').textContent='台南街屋立面｜示範案例';document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
  const canvas=document.getElementById('network');
  if(!canvas||!document.getElementById('color').classList.contains('active'))return;
@@ -1005,8 +1009,9 @@ function renderShapeCategoryPalettes(){
 }
 
 function showShapePalette(i){
- fpPaletteReturnContext={category:fpCategory,level:5,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
+ const context={category:fpCategory,level:5,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
  showPalette(i);
+ fpPaletteReturnContext=context;
  document.getElementById("paletteReturnShape").hidden=true;
 }
 function returnFromShapePalette(){
@@ -1116,7 +1121,6 @@ function openShapeBuildingOnMap(index){
  document.getElementById('countyPalette').innerHTML='<div class="smallcaps">FORM &amp; PATTERN / DEMO</div><p class="meta" style="margin-top:8px">'+b[2]+'</p><p class="demo-note">示範資料｜建築名稱、特徵對應與座標皆為虛構。</p>';
  mapLeader.innerHTML='';
 }
-function fpBackToCategory(){fpShowLevel(2);}
 // FORM & PATTERN 已整合至地區頁的形態視圖。
 
 atlasInstallNavigation();
