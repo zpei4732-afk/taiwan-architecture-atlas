@@ -287,24 +287,100 @@ function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
- const canvas=document.getElementById('network');if(!canvas||!document.getElementById('color').classList.contains('active'))return;
+ const canvas=document.getElementById('network');
+ if(!canvas||!document.getElementById('color').classList.contains('active'))return;
  if(!window.THREE){canvas.outerHTML='<div style="padding:30px">Three.js 載入失敗。請確認網路連線後重新整理。</div>';return}
- if(renderer){renderer.setSize(canvas.clientWidth,canvas.clientHeight);return}
+ if(renderer){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();return}
  scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
  camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(0,0,14);
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight);
- scene.add(new THREE.AmbientLight(0xffffff,.9));let light=new THREE.PointLight(0xffffff,1.2);light.position.set(4,5,8);scene.add(light);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight);
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
- const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,(Math.random()-.5)*1.2]);
- const geo=new THREE.CircleGeometry(.48,48);
- positions.forEach((pos,i)=>{let mat=new THREE.MeshBasicMaterial({color:hexes[i],side:THREE.DoubleSide});let m=new THREE.Mesh(geo,mat);m.renderOrder=2;m.position.set(...pos);m.userData={index:i,base:pos};scene.add(m);balls.push(m)});
- // No predefined relationship lines: colors drift independently.
- let rayTargets=balls;
- canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);let hits=raycaster.intersectObjects(rayTargets);if(hits.length)selectNode(hits[0].object.userData.index)});
- function selectNode(i){selected=i;relationLines.forEach(o=>scene.remove(o));relationLines=[];const related=new Set();palettes.filter(p=>p.colors.includes(hexes[i])).forEach(p=>p.colors.forEach(c=>{const j=hexes.indexOf(c);if(j>=0&&j!==i)related.add(j)}));related.forEach(j=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),balls[j].position.clone()]);const line=new THREE.Line(g,new THREE.LineBasicMaterial({color:'#555b63',transparent:true,opacity:.98,depthTest:false}));line.renderOrder=1;line.userData.target=j;scene.add(line);relationLines.push(line)});balls.forEach((b,j)=>{b.scale.setScalar(j===i?2.25:1);b.material.emissive.set('#000000');b.material.emissiveIntensity=0});const panel=document.getElementById('selectionPanel');panel.classList.add('visible');document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];document.getElementById('selection').innerHTML=`<p>選擇包含這個顏色的色彩組合，再查看材質、圖樣與色彩比例。</p><div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS</div>${palettes.filter(p=>p.colors.includes(hexes[i])).map(p=>`<button class="related-palette" onclick="showPalette(${palettes.indexOf(p)})"><span class="mini-swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>${p.name} <small>↗</small></span></button>`).join('')||'目前沒有對應的示範色票'}`;}
- let dragging=false,lastX=0,lastY=0;canvas.addEventListener('pointermove',e=>{if(dragging){scene.rotation.y+=(e.clientX-lastX)*.005;scene.rotation.x+=(e.clientY-lastY)*.003;lastX=e.clientX;lastY=e.clientY}});canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});window.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
- function tick(t){anim=requestAnimationFrame(tick);relationLines.forEach(line=>{const j=line.userData.target;line.geometry.setFromPoints([balls[selected]?.position||new THREE.Vector3(),balls[j].position])});balls.forEach((b,i)=>{let [x,y,z]=b.userData.base;let tx=selected===i?0:x+Math.cos(t*.00022+i*1.3)*.22;let ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;b.material.transparent=selected!==-1&&selected!==i;b.material.opacity=selected!==-1&&selected!==i?.35:1});renderer.render(scene,camera)}tick(0);
- window.addEventListener('resize',()=>{if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});
+ const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,(Math.random()-.5)*.4]);
+ const geo=new THREE.CircleGeometry(.48,64);
+ positions.forEach((pos,i)=>{
+  const mat=new THREE.MeshBasicMaterial({color:hexes[i],side:THREE.DoubleSide});
+  const disc=new THREE.Mesh(geo,mat);disc.position.set(...pos);
+  disc.userData={index:i,base:pos};disc.renderOrder=2;scene.add(disc);balls.push(disc);
+ });
+ let pointerStart=null,dragging=false,lastX=0,lastY=0;
+ function relatedIndices(i){
+  const found=new Set();
+  palettes.filter(p=>p.colors.includes(hexes[i])).forEach(p=>p.colors.forEach(c=>{
+   const j=hexes.indexOf(c);if(j!==-1&&j!==i)found.add(j);
+  }));
+  return [...found];
+ }
+ function drawRelations(){
+  relationLines.forEach(o=>scene.remove(o));relationLines=[];
+  if(selected<0)return;
+  const center=balls[selected].position.clone();
+  relatedIndices(selected).forEach(j=>{
+   const geometry=new THREE.BufferGeometry().setFromPoints([center,balls[j].position.clone()]);
+   const material=new THREE.LineBasicMaterial({color:'#555b63',transparent:true,opacity:.95,depthTest:false});
+   const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData.target=j;
+   scene.add(line);relationLines.push(line);
+  });
+ }
+ function selectNode(i){
+  selected=i;
+  balls.forEach((b,j)=>{
+   b.scale.setScalar(j===i?2.35:1);
+   b.material.opacity=(j===i||relatedIndices(i).includes(j))?1:.22;
+   b.material.transparent=true;
+  });
+  const panel=document.getElementById('selectionPanel');panel.classList.add('visible');
+  document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];
+  const related=relatedIndices(i);
+  const combinations=palettes.map((p,index)=>({p,index})).filter(x=>x.p.colors.includes(hexes[i]));
+  document.getElementById('selection').innerHTML=
+   '<p>中心顏色與其他色塊之間的連線，代表它們共同出現在同一組示範色票中。點選連線端點，可切換中心顏色。</p>'+
+   '<div class="smallcaps" style="margin:18px 0 8px">RELATED COLORS</div>'+
+   related.map(j=>'<button class="related-palette" onclick="window.selectAtlasColor('+j+')"><span class="mini-swatches"><i style="background:'+hexes[j]+'"></i></span><span>'+names[j]+'　<small>'+hexes[j]+' ↗</small></span></button>').join('')+
+   '<div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS</div>'+
+   combinations.map(x=>'<button class="related-palette" onclick="showPalette('+x.index+')"><span class="mini-swatches">'+x.p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+x.p.name+' <small>↗</small></span></button>').join('')+
+   '<div class="notice">顏色關係與色票目前為示範資料。</div>';
+  drawRelations();
+ }
+ window.selectAtlasColor=selectNode;
+ canvas.addEventListener('pointerdown',e=>{
+  pointerStart={x:e.clientX,y:e.clientY};dragging=false;lastX=e.clientX;lastY=e.clientY;
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!pointerStart)return;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  if(Math.abs(e.clientX-pointerStart.x)+Math.abs(e.clientY-pointerStart.y)>6)dragging=true;
+  if(dragging){scene.rotation.y+=dx*.003;scene.rotation.x+=dy*.002;lastX=e.clientX;lastY=e.clientY;}
+ });
+ canvas.addEventListener('pointerup',e=>{
+  if(!pointerStart)return;
+  if(!dragging){
+   const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+   raycaster.setFromCamera(mouse,camera);
+   const hits=raycaster.intersectObjects(balls);
+   if(hits.length)selectNode(hits[0].object.userData.index);
+   else if(selected!==-1)closeSelection();
+  }
+  pointerStart=null;dragging=false;
+ });
+ canvas.addEventListener('pointercancel',()=>{pointerStart=null;dragging=false});
+ canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
+ function tick(t){
+  anim=requestAnimationFrame(tick);
+  balls.forEach((b,i)=>{
+   const [x,y,z]=b.userData.base;
+   const tx=selected===i?0:x+Math.cos(t*.00022+i*1.3)*.22;
+   const ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;
+   b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;
+  });
+  if(selected!==-1)drawRelations();
+  renderer.render(scene,camera);
+ }
+ tick(0);
+ window.addEventListener('resize',()=>{
+  if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+ });
 }
 function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
 buildPaletteList();
