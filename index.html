@@ -626,6 +626,7 @@ function atlasOpenViewBase(id){
  if(id==='geometry'){fpOpenCategory('geometry');fpShowLevel(2,true);}
 }
 function openView(id){
+ if(id!=='region')fpBuildingReturnContext=null;
  const current=document.querySelector('.view.active')?.id;
  if(current&&current!==id)atlasViewHistory.push(current);
  atlasOpenViewBase(id);
@@ -644,7 +645,7 @@ function atlasBack(){
  else atlasOpenViewBase('home');
  atlasUpdateNavigation();
 }
-function atlasGoHome(){atlasViewHistory=[];atlasLevelHistory=[];atlasOpenViewBase('home');atlasUpdateNavigation();}
+function atlasGoHome(){atlasViewHistory=[];atlasLevelHistory=[];fpBuildingReturnContext=null;fpPaletteReturnContext=null;atlasOpenViewBase('home');atlasUpdateNavigation();}
 function atlasInstallNavigation(){
  document.querySelectorAll('.view:not(#home)').forEach(view=>{
   if(view.querySelector('.atlas-back-button'))return;
