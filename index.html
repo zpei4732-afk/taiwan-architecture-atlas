@@ -77,7 +77,7 @@ main{padding-top:0}
 #color .color-tools{height:35px;display:flex;justify-content:flex-end;align-items:center}
 .quiet-link{border:0;background:none;color:#77786f;font-size:11px;padding:8px 0}.quiet-link:hover{color:var(--ink)}
 #color .layout{display:block;position:relative}
-#color .canvasbox{height:calc(100vh - 125px);min-height:430px;border:0;background:#e7e5de}
+#color .canvasbox{height:calc(100vh - 125px);min-height:430px;border:0;background:#fff}
 #color .side{display:none;position:absolute;z-index:5;right:18px;top:18px;width:min(310px,calc(100% - 36px));min-height:0;max-height:calc(100% - 36px);overflow:auto;box-shadow:0 12px 40px rgba(30,30,25,.12)}
 #color .side.visible{display:block}
 .panel-close{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;color:var(--muted)}
@@ -387,7 +387,7 @@ button:focus-visible{outline-color:#555555}
 
 <section id="color" class="view">
  <div class="color-tools"><button class="quiet-link" onclick="openView('home')">← 返回入口</button><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
- <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">DRAG TO ROTATE　·　SCROLL TO ZOOM</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COLOR</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">顏色關係與色票目前為示範資料。</div></aside></div>
+ <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">FLOATING COLORS　·　SELECT ONE TO REVEAL RELATIONS</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COLOR</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">顏色關係與色票目前為示範資料。</div></aside></div>
 </section>
 
 <section id="palettes" class="view">
@@ -499,80 +499,94 @@ function showPalette(i){const p=palettes[i];document.getElementById('detailNo').
 function initNetwork(){
  const canvas=document.getElementById('network');
  if(!canvas||!document.getElementById('color').classList.contains('active'))return;
- if(!window.THREE){canvas.outerHTML='<div style="padding:30px">3D 圖形載入失敗，請重新整理。</div>';return}
+ if(!window.THREE){canvas.outerHTML='<div style="padding:30px">Three.js 載入失敗。請確認網路連線後重新整理。</div>';return}
  if(renderer){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();return}
  scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
  camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(0,0,14);
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight);
- raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();balls=[];relationLines=[];
- const dotGeo=new THREE.CircleGeometry(.22,48),ringGeo=new THREE.CircleGeometry(.92,64);
- const ringEdgeGeo=new THREE.RingGeometry(.9,.925,64);
- const paletteDots=[];
- palettes.forEach((p,i)=>{
-  const g=new THREE.Group(),angle=Math.PI*2*i/palettes.length-Math.PI/2;
-  g.position.set(Math.cos(angle)*4.1,Math.sin(angle)*3.05,0);
-  g.userData={index:i,base:g.position.clone(),phase:i*1.4};
-  const halo=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.98,side:THREE.DoubleSide}));
-  halo.userData={type:'palette',index:i};g.add(halo);balls.push(halo);
-  const edge=new THREE.Mesh(ringEdgeGeo,new THREE.MeshBasicMaterial({color:'#d1d2cc',side:THREE.DoubleSide}));
-  edge.userData={type:'palette',index:i};g.add(edge);
-  const dots=[];
-  p.colors.forEach((c,k)=>{
-   const aa=-Math.PI/2+Math.PI*2*k/p.colors.length;
-   const dot=new THREE.Mesh(dotGeo,new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));
-   dot.position.set(Math.cos(aa)*.34,Math.sin(aa)*.34,.04);
-   dot.userData={type:'color',index:hexes.indexOf(c),paletteIndex:i};
-   g.add(dot);dots.push(dot);
-  });
-  scene.add(g);paletteDots.push({group:g,halo,dots,index:i});
+ raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+ const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,(Math.random()-.5)*.4]);
+ const geo=new THREE.CircleGeometry(.48,64);
+ positions.forEach((pos,i)=>{
+  const mat=new THREE.MeshBasicMaterial({color:hexes[i],side:THREE.DoubleSide});
+  const disc=new THREE.Mesh(geo,mat);disc.position.set(...pos);
+  disc.userData={index:i,base:pos};disc.renderOrder=2;scene.add(disc);balls.push(disc);
  });
- const branchEdges=[];
- for(let i=0;i<palettes.length;i++)for(let j=i+1;j<palettes.length;j++){
-  const shared=palettes[i].colors.filter(c=>palettes[j].colors.includes(c));
-  if(shared.length>=2)branchEdges.push({a:i,b:j,shared,kind:'branch'});
-  else if(shared.length===1)branchEdges.push({a:i,b:j,shared,kind:'related'});
- }
- const hub=new THREE.Mesh(new THREE.CircleGeometry(.06,32),new THREE.MeshBasicMaterial({color:'#c8c9c4'}));scene.add(hub);
- const radialLines=paletteDots.map((p,i)=>{
-  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-.02),p.group.position.clone()]),new THREE.LineBasicMaterial({color:'#e2e3de',transparent:true,opacity:.7}));
-  scene.add(line);return line;
- });
- const linkLines=branchEdges.map(e=>{
-  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([paletteDots[e.a].group.position.clone(),paletteDots[e.b].group.position.clone()]),new THREE.LineBasicMaterial({color:e.kind==='branch'?'#747b73':'#d9dad5',transparent:true,opacity:e.kind==='branch'?.55:.22}));
-  line.userData=e;scene.add(line);return line;
- });
- function relatedGroups(i){return branchEdges.filter(e=>e.a===i||e.b===i).map(e=>({index:e.a===i?e.b:e.a,shared:e.shared,kind:e.kind}));}
- function selectPalette(i){
-  selected=i;paletteDots.forEach((p,j)=>{p.group.scale.setScalar(j===i?1.14:1);p.halo.material.opacity=j===i?1:.82;});
-  const p=palettes[i],rels=relatedGroups(i),parallel=rels.filter(x=>x.kind==='branch'),related=rels.filter(x=>x.kind!=='branch');
-  document.getElementById('nodeTitle').textContent=p.name;
-  document.getElementById('selection').innerHTML=
-   '<p>這是一組由主色、輔色與點綴色構成的完整組合。外圈維持漂浮球的輻射關聯；當兩組共享兩個顏色時，視為沿共同基礎形成的平行分支，而不是依時間排序。</p>'+
-   '<div class="smallcaps" style="margin:18px 0 8px">PARALLEL BRANCHES / 共享雙色</div>'+
-   (parallel.length?parallel.map(x=>'<button class="related-palette" onclick="window.selectAtlasPalette('+x.index+')"><span class="mini-swatches">'+palettes[x.index].colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+palettes[x.index].name+' <small>平行延伸 ↗</small></span></button>').join(''):'<p>目前沒有其他組合與此組共享兩個顏色。</p>')+
-   '<div class="smallcaps" style="margin:18px 0 8px">RELATED COMBINATIONS</div>'+
-   (related.length?related.map(x=>'<button class="related-palette" onclick="window.selectAtlasPalette('+x.index+')"><span class="mini-swatches">'+palettes[x.index].colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+palettes[x.index].name+' <small>共享 '+x.shared.length+' 色 ↗</small></span></button>').join(''):'<p>沒有其他共享顏色的組合。</p>')+
-   '<button class="related-palette" onclick="showPalette('+i+')"><span>查看材質、比例與圖樣細節 ↗</span></button>';
-  document.getElementById('selectionPanel').classList.add('visible');
- }
- function selectColor(i){
-  selected=-1;paletteDots.forEach(p=>p.group.scale.setScalar(1));
-  document.getElementById('selectionPanel').classList.remove('visible');
-  paletteDots.forEach(p=>p.dots.forEach(d=>{d.material.opacity=d.userData.index===i?1:.28;d.material.transparent=true;}));
- }
- window.selectAtlasPalette=selectPalette;window.selectAtlasColor=selectColor;
  let pointerStart=null,dragging=false,lastX=0,lastY=0;
- canvas.addEventListener('pointerdown',e=>{pointerStart={x:e.clientX,y:e.clientY};dragging=false;lastX=e.clientX;lastY=e.clientY;});
- canvas.addEventListener('pointermove',e=>{if(!pointerStart)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-pointerStart.x)+Math.abs(e.clientY-pointerStart.y)>6)dragging=true;if(dragging){scene.rotation.y+=dx*.003;scene.rotation.x+=dy*.002;lastX=e.clientX;lastY=e.clientY;}});
+ function relatedIndices(i){
+  const found=new Set();
+  palettes.filter(p=>p.colors.includes(hexes[i])).forEach(p=>p.colors.forEach(c=>{
+   const j=hexes.indexOf(c);if(j!==-1&&j!==i)found.add(j);
+  }));
+  return [...found];
+ }
+ function drawRelations(){
+  relationLines.forEach(o=>{scene.remove(o);o.geometry.dispose();o.material.dispose()});relationLines=[];
+  if(selected<0)return;
+  const related=relatedIndices(selected);
+  // Main spokes: reveal the selected color's immediate relationships only after selection.
+  related.forEach(j=>{
+   const geometry=new THREE.BufferGeometry().setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
+   const material=new THREE.LineBasicMaterial({color:'#555b63',transparent:true,opacity:.88,depthTest:false});
+   const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData={from:selected,to:j,kind:'spoke'};
+   scene.add(line);relationLines.push(line);
+  });
+  // Each palette containing the selected color becomes a small branch.
+  // Shared two-color bases naturally create parallel branches to alternate colors.
+  palettes.filter(p=>p.colors.includes(hexes[selected])).forEach(p=>{
+   const pair=p.colors.map(c=>hexes.indexOf(c)).filter(j=>j!==selected&&j>=0);
+   if(pair.length!==2)return;
+   const geometry=new THREE.BufferGeometry().setFromPoints([balls[pair[0]].position.clone(),balls[pair[1]].position.clone()]);
+   const material=new THREE.LineBasicMaterial({color:'#9a9d95',transparent:true,opacity:.68,depthTest:false});
+   const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData={from:pair[0],to:pair[1],kind:'branch'};
+   scene.add(line);relationLines.push(line);
+  });
+ }
+ function updateRelationLines(){
+  if(selected<0)return;
+  relationLines.forEach(line=>{
+   const {from,to}=line.userData;
+   line.geometry.setFromPoints([balls[from].position.clone(),balls[to].position.clone()]);
+  });
+ }
+ function selectNode(i){
+  selected=i;
+  balls.forEach((b,j)=>{
+   b.scale.setScalar(j===i?2.35:1);
+   b.material.opacity=(j===i||relatedIndices(i).includes(j))?1:.22;
+   b.material.transparent=true;
+  });
+  const panel=document.getElementById('selectionPanel');panel.classList.add('visible');
+  document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];
+  const related=relatedIndices(i);
+  const combinations=palettes.map((p,index)=>({p,index})).filter(x=>x.p.colors.includes(hexes[i]));
+  document.getElementById('selection').innerHTML=
+   '<p>選取的顏色會向外展開關係。實線連結共同出現在色票中的顏色；較淡的支線連結同一組合中的另外兩色。若兩色基礎相同、第三色不同，會形成平行分支。</p>'+
+   '<div class="smallcaps" style="margin:18px 0 8px">RELATED COLORS / 關聯顏色</div>'+
+   related.map(j=>'<button class="related-palette" onclick="window.selectAtlasColor('+j+')"><span class="mini-swatches"><i style="background:'+hexes[j]+'"></i></span><span>'+names[j]+'　<small>'+hexes[j]+' ↗</small></span></button>').join('')+
+   '<div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS / 組合分支</div>'+
+   combinations.map(x=>'<button class="related-palette" onclick="showPalette('+x.index+')"><span class="mini-swatches">'+x.p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+x.p.name+' <small>↗</small></span></button>').join('')+
+   '<div class="notice">顏色關係與色票目前為示範資料。</div>';
+  drawRelations();
+ }
+ window.selectAtlasColor=selectNode;
+ canvas.addEventListener('pointerdown',e=>{
+  pointerStart={x:e.clientX,y:e.clientY};dragging=false;lastX=e.clientX;lastY=e.clientY;
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!pointerStart)return;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  if(Math.abs(e.clientX-pointerStart.x)+Math.abs(e.clientY-pointerStart.y)>6)dragging=true;
+  if(dragging){scene.rotation.y+=dx*.003;scene.rotation.x+=dy*.002;lastX=e.clientX;lastY=e.clientY;}
+ });
  canvas.addEventListener('pointerup',e=>{
   if(!pointerStart)return;
   if(!dragging){
    const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
    raycaster.setFromCamera(mouse,camera);
-   const objects=paletteDots.flatMap(p=>[p.halo,...p.dots]);
-   const hits=raycaster.intersectObjects(objects);
-   if(hits.length){const hit=hits[0].object;if(hit.userData.type==='color')selectColor(hit.userData.index);else selectPalette(hit.userData.index);}
+   const hits=raycaster.intersectObjects(balls);
+   if(hits.length)selectNode(hits[0].object.userData.index);
    else if(selected!==-1)closeSelection();
   }
   pointerStart=null;dragging=false;
@@ -581,15 +595,22 @@ function initNetwork(){
  canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
  function tick(t){
   anim=requestAnimationFrame(tick);
-  paletteDots.forEach((p,i)=>{const b=p.group.userData.base;p.group.position.x=b.x+Math.cos(t*.00022+i*1.3)*.16;p.group.position.y=b.y+Math.sin(t*.0003+i*1.7)*.16;});
-  radialLines.forEach((line,i)=>line.geometry.setFromPoints([new THREE.Vector3(0,0,-.02),paletteDots[i].group.position.clone()]));
-  linkLines.forEach(line=>{const e=line.userData;line.geometry.setFromPoints([paletteDots[e.a].group.position.clone(),paletteDots[e.b].group.position.clone()]);});
+  balls.forEach((b,i)=>{
+   const [x,y,z]=b.userData.base;
+   const tx=selected===i?0:x+Math.cos(t*.00022+i*1.3)*.22;
+   const ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;
+   b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;
+  });
+  if(selected!==-1)updateRelationLines();
   renderer.render(scene,camera);
  }
  tick(0);
- window.addEventListener('resize',()=>{if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});
+ window.addEventListener('resize',()=>{
+  if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+ });
 }
-function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');selected=-1;if(window.networkState)window.networkState.selected=-1}
+function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
 buildPaletteList();
 
 const mapSvg=document.getElementById('twmap');
