@@ -215,7 +215,32 @@ button:focus-visible{outline-color:#555555}
 .fp-intro{border-bottom:1px solid #eee;padding:14px 0 22px}
 #shape .fp-level{max-width:900px}
 #shape .fp-categories{border-top:0}
-@media(max-width:760px){#color .canvasbox{height:calc(100vh - 125px)}#color .side{top:auto;bottom:16px;right:12px;transform:none;max-height:48%;width:calc(100% - 24px)}#region .mapgrid{grid-template-columns:1fr}#region .side{position:static;border-left:0;border-top:1px solid #eee;padding:18px 0}.fp-category{padding:25px 2px}.fp-category b{font-size:22px}}#region #twmap{touch-action:pan-y;cursor:grab}#region #twmap:active{cursor:grabbing}#region .mapgrid{align-items:start}\n/* Requested refinements: flat color discs, visible selected relationships, map reset and leader sidebar */\n#color .canvasbox{background:#fff}\n#color .canvasbox canvas{touch-action:pan-y}\n#region .map-controls{display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;border-bottom:1px solid #eee;margin-bottom:14px}\n#region .map-controls button{border:0;background:none;padding:8px 0;font-size:12px;color:#555}\n#region .map-controls button:hover{color:#111}\n#region .map-controls span{font-size:9px;letter-spacing:.14em;color:#999}\n#region .mapgrid{grid-template-columns:minmax(0,1fr) 300px}\n#region .side{position:relative;border:0;padding:10px 0 10px 30px}\n#region .side:before{content:'';position:absolute;left:0;top:28px;width:22px;border-top:1px solid #999}\n#region .side:after{content:'';position:absolute;left:0;top:28px;height:18px;border-left:1px solid #999}\n@media(max-width:760px){#region .mapgrid{grid-template-columns:1fr}#region .side{padding:18px 0 0;border-top:1px solid #eee}#region .side:before,#region .side:after{display:none}}\n</style>
+@media(max-width:760px){#color .canvasbox{height:calc(100vh - 125px)}#color .side{top:auto;bottom:16px;right:12px;transform:none;max-height:48%;width:calc(100% - 24px)}#region .mapgrid{grid-template-columns:1fr}#region .side{position:static;border-left:0;border-top:1px solid #eee;padding:18px 0}.fp-category{padding:25px 2px}.fp-category b{font-size:22px}}#region #twmap{touch-action:pan-y;cursor:grab}#region #twmap:active{cursor:grabbing}#region .mapgrid{align-items:start}\n/* Requested refinements: flat color discs, visible selected relationships, map reset and leader sidebar */\n#color .canvasbox{background:#fff}\n#color .canvasbox canvas{touch-action:pan-y}\n#region .map-controls{display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;border-bottom:1px solid #eee;margin-bottom:14px}\n#region .map-controls button{border:0;background:none;padding:8px 0;font-size:12px;color:#555}\n#region .map-controls button:hover{color:#111}\n#region .map-controls span{font-size:9px;letter-spacing:.14em;color:#999}\n#region .mapgrid{grid-template-columns:minmax(0,1fr) 300px}\n#region .side{position:relative;border:0;padding:10px 0 10px 30px}\n#region .side:before{content:'';position:absolute;left:0;top:28px;width:22px;border-top:1px solid #999}\n#region .side:after{content:'';position:absolute;left:0;top:28px;height:18px;border-left:1px solid #999}\n@media(max-width:760px){#region .mapgrid{grid-template-columns:1fr}#region .side{padding:18px 0 0;border-top:1px solid #eee}#region .side:before,#region .side:after{display:none}}\n
+/* Region map interaction */
+.mapwrap{border:0;padding:8px 0;background:#fff}
+.map-controls{display:flex;justify-content:space-between;align-items:center;padding:0 0 14px;border-bottom:1px solid #e4e4e0;margin-bottom:16px}
+.map-controls button{border:1px solid #d8d8d3;background:#fff;padding:8px 12px;font-size:11px}
+.map-controls button:hover{border-color:#333}
+.map-controls span{font-size:9px;letter-spacing:.14em;color:#888}
+.mapgrid{position:relative;grid-template-columns:minmax(0,1fr) 280px;align-items:start}
+#mapStage{position:relative;min-width:0;overflow:hidden}
+#twmap{display:block;width:100%;height:min(68vh,650px);min-height:440px;max-height:none;touch-action:none;cursor:grab}
+#twmap:active{cursor:grabbing}
+.county{fill:#fff!important;stroke:#aeb2b4;stroke-width:1.5;vector-effect:non-scaling-stroke;transition:stroke .16s,stroke-width .16s}
+.county:hover,.county.selected{fill:#f3f4f3!important;stroke:#30363a;stroke-width:2.4}
+.county-label{font-size:10px;fill:#45494b;pointer-events:none}
+#mapLeader{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:3}
+.mapgrid aside{position:relative;z-index:2;background:#fff;border:0;border-left:1px solid #e2e2de;padding:14px 0 14px 20px;min-height:240px}
+.mapgrid aside h3{font-size:24px}
+.mapgrid .notice{color:#888}
+@media(max-width:760px){
+ .mapgrid{grid-template-columns:1fr;gap:16px}
+ #twmap{height:55vh;min-height:350px}
+ .mapgrid aside{border-left:0;border-top:1px solid #e2e2de;padding:16px 0;min-height:0}
+ #mapLeader{display:none}
+}
+
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">FORM &amp; PATTERN</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
@@ -245,14 +270,14 @@ button:focus-visible{outline-color:#555555}
 <section id="region" class="view">
  <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">地區分布</button></div>
  <div class="viewhead"><div><div class="kicker">02 / GEOGRAPHICAL INDEX</div><h2>色彩的地方性</h2></div><p>縣市是第一層入口。選取縣市後，右側顯示該地區的代表色票；未來可隨地圖縮放切換鄉鎮、市區與街廓尺度。</p></div>
- <div class="mapwrap"><div class="map-controls"><button type="button" onclick="resetMapView()">← 全台灣</button><span>SCROLL TO ZOOM</span></div><div class="mapgrid"><div><svg id="twmap" viewBox="0 0 600 760" role="img" aria-label="台灣縣市色彩分布示意圖">
+ <div class="mapwrap"><div class="map-controls"><button type="button" onclick="resetMapView()">← 全台灣</button><span>SCROLL TO ZOOM</span></div><div class="mapgrid"><div id="mapStage"><svg id="twmap" viewBox="0 0 600 760" role="img" aria-label="台灣縣市色彩分布示意圖">
  <path d="M355 28 L390 62 384 105 410 145 396 190 376 230 360 276 340 320 321 365 300 412 277 459 257 508 233 555 212 602 185 650 151 687 124 677 132 633 153 591 167 548 187 505 203 462 222 417 244 370 266 321 286 274 303 226 318 179 324 128 330 83Z" fill="#fff" stroke="#777" stroke-width="1.6"/>
  <g id="countyShapes">
  <path class="county" data-county="基隆" fill="#fff" d="M356 45l34 17-8 35-34-12z"/><path class="county" data-county="台北" fill="#fff" d="M348 85l39 0-3 38-43-4z"/><path class="county" data-county="新北" fill="#fff" d="M326 119l61 5-12 57-55-13z"/><path class="county" data-county="桃園" fill="#fff" d="M310 166l55 2-8 49-57-3z"/><path class="county" data-county="新竹" fill="#fff" d="M296 214l59 3-9 47-60-5z"/><path class="county" data-county="苗栗" fill="#fff" d="M279 260l67 4-14 50-63-8z"/><path class="county" data-county="台中" fill="#fff" d="M263 307l69 7-17 56-67-8z"/><path class="county" data-county="彰化" fill="#fff" d="M245 362l68 8-17 39-68-6z"/><path class="county" data-county="南投" fill="#fff" d="M299 369l34-3-19 64-38 37-29-37z"/><path class="county" data-county="雲林" fill="#fff" d="M226 404l69 7-19 42-67-4z"/><path class="county" data-county="嘉義" fill="#fff" d="M207 449l68 4-20 47-67-4z"/><path class="county" data-county="台南" fill="#fff" d="M187 496l68 3-20 52-65-4z"/><path class="county" data-county="高雄" fill="#fff" d="M170 548l66 3-26 61-58-10z"/><path class="county" data-county="屏東" fill="#fff" d="M151 600l59 12-24 70-48-8z"/><path class="county" data-county="宜蘭" fill="#fff" d="M373 183l36 13-32 57-37-10z"/><path class="county" data-county="花蓮" fill="#fff" d="M340 245l38 8-60 171-36-16z"/><path class="county" data-county="台東" fill="#fff" d="M282 420l36 8-58 139-35-13z"/>
  </g>
  <g class="county-label"><text x="372" y="80">基隆</text><text x="365" y="108">台北</text><text x="347" y="146">新北</text><text x="332" y="195">桃園</text><text x="321" y="240">新竹</text><text x="310" y="291">苗栗</text><text x="294" y="341">台中</text><text x="270" y="389">彰化</text><text x="309" y="405">南投</text><text x="251" y="433">雲林</text><text x="232" y="479">嘉義</text><text x="211" y="528">台南</text><text x="198" y="580">高雄</text><text x="172" y="643">屏東</text><text x="390" y="218">宜蘭</text><text x="344" y="330">花蓮</text><text x="280" y="503">台東</text></g>
- </svg><div class="notice">地圖中的色塊為縣市位置與互動示意，非真實行政區界線；色票目前是示範資料，不應解讀為縣市統計結果。</div></div>
- <aside class="side"><div class="smallcaps">SELECTED REGION</div><h3 id="countyTitle">選擇一個縣市</h3><p id="countyText">點選地圖上的縣市色塊。正式資料建立後，這裡會呈現該縣市具有代表性的建築色彩組合。</p><div id="countyPalette"></div></aside></div></div>
+ </svg><div class="notice">地圖中的縣市形狀為互動示意，非真實行政區界線；色票目前是示範資料，不應解讀為縣市統計結果。</div></div>
+ <aside class="side"><div class="smallcaps">SELECTED REGION</div><h3 id="countyTitle">選擇一個縣市</h3><p id="countyText">點選地圖上的縣市色塊。正式資料建立後，這裡會呈現該縣市具有代表性的建築色彩組合。</p><div id="countyPalette"></div></aside><svg id="mapLeader" aria-hidden="true"></svg></div></div>
 </section>
 
 <section id="shape" class="view">
@@ -390,13 +415,97 @@ function initNetwork(){
 }
 function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
 buildPaletteList();
-document.querySelectorAll('.county').forEach(el=>{el.addEventListener('mouseenter',()=>{document.getElementById('countyTitle').textContent=el.dataset.county;document.getElementById('countyText').textContent='點擊行政區，放大並查看 Top 3 色彩組合。';let hi=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(el.dataset.county))%palettes.length;let preview=palettes[hi];document.getElementById('countyPalette').innerHTML='<div class="mini-swatches" style="width:110px;height:28px;margin-top:12px">'+preview.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>';});el.addEventListener('click',()=>{document.querySelectorAll('.county').forEach(c=>c.style.opacity='1');zoomMapToCounty(el);let name=el.dataset.county;document.getElementById('countyTitle').textContent=name;let idx=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(name))%palettes.length;let top=palettes.slice(idx,idx+3);if(top.length<3)top=top.concat(palettes.slice(0,3-top.length));document.getElementById('countyText').textContent='選取行政區後顯示的色彩組合與案例。以下為介面示意，尚未經實際採集與統計。';document.getElementById('countyPalette').innerHTML=top.map((q,j)=>'<button class="related-palette" onclick="showPalette('+palettes.indexOf(q)+')"><span class="mini-swatches">'+q.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span><b>TOP '+(j+1)+'</b>　'+q.name+'<small>案例示意 · 查看說明 ↗</small></span></button>').join('')+'<p class="notice">Top 3 與案例目前僅為介面示意，並非實際統計排名。</p>'});});
 
 const mapSvg=document.getElementById('twmap');
-let mapZoom=1;
-mapSvg.addEventListener('wheel',e=>{e.preventDefault();const vb=mapSvg.viewBox.baseVal;const factor=e.deltaY<0?.88:1.14;const nw=Math.max(150,Math.min(600,vb.width*factor));const nh=nw*760/600;const cx=vb.x+vb.width/2,cy=vb.y+vb.height/2;mapSvg.setAttribute('viewBox',(cx-nw/2)+' '+(cy-nh/2)+' '+nw+' '+nh);mapZoom=600/nw;},{passive:false});
-function resetMapView(){mapSvg.setAttribute('viewBox','0 0 600 760');mapZoom=1;document.getElementById('countyTitle').textContent='選擇一個縣市';document.getElementById('countyText').textContent='移入縣市預覽色彩組合，點擊後放大查看 Top 3。';document.getElementById('countyPalette').innerHTML='';}
-function zoomMapToCounty(el){const b=el.getBBox();const pad=42;const w=Math.max(100,b.width+pad*2),h=Math.max(120,b.height+pad*2);const cx=b.x+b.width/2,cy=b.y+b.height/2;mapSvg.setAttribute('viewBox',(cx-w/2)+' '+(cy-h/2)+' '+w+' '+h);}
+const mapGrid=document.querySelector('#region .mapgrid');
+const mapStage=document.getElementById('mapStage');
+const mapLeader=document.getElementById('mapLeader');
+const mapHome={x:0,y:0,w:600,h:760};
+let mapSelected=null,mapHover=null,mapDragging=false,mapPointer=null;
+const countyNames=['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'];
+function mapSetView(v,animate=true){
+ const from=mapSvg.viewBox.baseVal;
+ const a={x:from.x,y:from.y,w:from.width,h:from.height};
+ if(!animate){mapSvg.setAttribute('viewBox',v.x+' '+v.y+' '+v.w+' '+v.h);mapDrawLeader();return;}
+ const t0=performance.now(),duration=360;
+ function frame(now){const t=Math.min(1,(now-t0)/duration),e=1-Math.pow(1-t,3);
+  const x=a.x+(v.x-a.x)*e,y=a.y+(v.y-a.y)*e,w=a.w+(v.w-a.w)*e,h=a.h+(v.h-a.h)*e;
+  mapSvg.setAttribute('viewBox',x+' '+y+' '+w+' '+h);mapDrawLeader();
+  if(t<1)requestAnimationFrame(frame);
+ }requestAnimationFrame(frame);
+}
+function mapPreview(el){
+ const name=el.dataset.county;mapHover=el;
+ document.getElementById('countyTitle').textContent=name;
+ document.getElementById('countyText').textContent='預覽色彩組合；點擊縣市後放大查看 Top 3。';
+ const idx=Math.max(0,countyNames.indexOf(name))%palettes.length,p=palettes[idx];
+ document.getElementById('countyPalette').innerHTML='<div class="smallcaps" style="margin-top:14px">HOVER PREVIEW</div><div class="mini-swatches" style="width:132px;height:34px;margin-top:10px">'+p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="meta" style="margin-top:7px">'+p.name+'</div>';
+ mapDrawLeader(el);
+}
+function mapShowCounty(el){
+ mapSelected=el;mapHover=null;
+ document.querySelectorAll('.county').forEach(c=>c.classList.toggle('selected',c===el));
+ const name=el.dataset.county,idx=Math.max(0,countyNames.indexOf(name))%palettes.length;
+ const b=el.getBBox(),pad=95,w=Math.max(145,b.width+pad*2),h=Math.max(170,b.height+pad*2);
+ const ratio=mapStage.clientWidth/Math.max(1,mapStage.clientHeight);
+ let vw=w,vh=h;if(vw/vh<ratio)vw=vh*ratio;else vh=vw/ratio;
+ mapSetView({x:b.x+b.width/2-vw/2,y:b.y+b.height/2-vh/2,w:vw,h:vh});
+ const top=[0,1,2].map(k=>palettes[(idx+k)%palettes.length]);
+ document.getElementById('countyTitle').textContent=name;
+ document.getElementById('countyText').textContent='此處為該行政區的色彩組合預覽；目前尚未經實際採集與統計。';
+ document.getElementById('countyPalette').innerHTML=top.map((q,j)=>'<button class="related-palette" onclick="showPalette('+palettes.indexOf(q)+')"><span class="mini-swatches">'+q.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span><b>TOP '+(j+1)+'</b>　'+q.name+'<small>示意組合 · 查看詳情 ↗</small></span></button>').join('')+'<p class="notice">Top 3 與案例目前僅為介面示意，並非實際統計排名。</p>';
+ mapDrawLeader(el);
+}
+function mapDrawLeader(el=mapSelected||mapHover){
+ if(!mapLeader||!mapGrid)return;
+ const grid=mapGrid.getBoundingClientRect(),stage=mapStage.getBoundingClientRect(),side=mapGrid.querySelector('aside').getBoundingClientRect();
+ mapLeader.setAttribute('viewBox','0 0 '+grid.width+' '+grid.height);
+ mapLeader.setAttribute('width',grid.width);mapLeader.setAttribute('height',grid.height);
+ if(!el||side.width===0){mapLeader.innerHTML='';return;}
+ const b=el.getBBox(),pt=mapSvg.createSVGPoint();pt.x=b.x+b.width/2;pt.y=b.y+b.height/2;
+ const screen=pt.matrixTransform(mapSvg.getScreenCTM());
+ const x1=screen.x-grid.left,y1=screen.y-grid.top;
+ const left=side.left-grid.left, right=side.right-grid.left;
+ const x2=left>stage.right-grid.left?left:right;
+ const y2=Math.max(24,Math.min(grid.height-24,side.top-grid.top+48));
+ const mid=x1+(x2-x1)*.55;
+ mapLeader.innerHTML='<path d="M'+x1+' '+y1+' L'+mid+' '+y1+' L'+mid+' '+y2+' L'+x2+' '+y2+'" fill="none" stroke="#626a70" stroke-width="1.35"/><circle cx="'+x1+'" cy="'+y1+'" r="3" fill="#626a70"/>';
+}
+document.querySelectorAll('.county').forEach(el=>{
+ el.addEventListener('mouseenter',()=>{if(!mapSelected)mapPreview(el);});
+ el.addEventListener('mouseleave',()=>{if(!mapSelected){mapHover=null;document.getElementById('countyTitle').textContent='選擇一個縣市';document.getElementById('countyText').textContent='移入縣市預覽，點擊後放大查看 Top 3。';document.getElementById('countyPalette').innerHTML='';mapDrawLeader(null);}});
+ el.addEventListener('click',()=>mapShowCounty(el));
+});
+mapSvg.addEventListener('wheel',e=>{
+ e.preventDefault();const p=mapSvg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+ const q=p.matrixTransform(mapSvg.getScreenCTM().inverse()),v=mapSvg.viewBox.baseVal;
+ const f=e.deltaY<0?.86:1.16,nw=Math.max(95,Math.min(600,v.width*f)),nh=nw*760/600;
+ const rx=(q.x-v.x)/v.width,ry=(q.y-v.y)/v.height;
+ mapSetView({x:q.x-rx*nw,y:q.y-ry*nh,w:nw,h:nh},false);
+},{passive:false});
+mapSvg.addEventListener('pointerdown',e=>{
+ if(e.target.closest('.county'))return;
+ mapPointer={x:e.clientX,y:e.clientY,v:{x:mapSvg.viewBox.baseVal.x,y:mapSvg.viewBox.baseVal.y,w:mapSvg.viewBox.baseVal.width,h:mapSvg.viewBox.baseVal.height}};
+ mapDragging=false;mapSvg.setPointerCapture(e.pointerId);
+});
+mapSvg.addEventListener('pointermove',e=>{
+ if(!mapPointer)return;
+ const dx=e.clientX-mapPointer.x,dy=e.clientY-mapPointer.y;
+ if(Math.abs(dx)+Math.abs(dy)>3)mapDragging=true;
+ if(mapDragging){const r=mapSvg.getBoundingClientRect(),sx=mapPointer.v.w/r.width,sy=mapPointer.v.h/r.height;
+ mapSetView({x:mapPointer.v.x-dx*sx,y:mapPointer.v.y-dy*sy,w:mapPointer.v.w,h:mapPointer.v.h},false);}
+});
+function mapEndPan(){mapPointer=null;mapDragging=false;}
+mapSvg.addEventListener('pointerup',mapEndPan);mapSvg.addEventListener('pointercancel',mapEndPan);
+function resetMapView(){
+ mapSelected=null;mapHover=null;document.querySelectorAll('.county').forEach(c=>c.classList.remove('selected'));
+ mapSetView(mapHome);document.getElementById('countyTitle').textContent='選擇一個縣市';
+ document.getElementById('countyText').textContent='移入縣市預覽，點擊後放大查看 Top 3。';
+ document.getElementById('countyPalette').innerHTML='';mapLeader.innerHTML='';
+}
+function zoomMapToCounty(el){mapShowCounty(el);}
+window.addEventListener('resize',()=>mapDrawLeader());
+
 
 
 const fpData = {
