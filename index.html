@@ -1135,7 +1135,7 @@ function returnFromShapeBuildingMap(){
  const c=fpBuildingReturnContext;fpBuildingReturnContext=null;
  if(!c)return;
  const targetView=c.category==="geometry"?"geometry":"shape";
- if(atlasViewHistory[atlasViewHistory.length-1]==="region")atlasViewHistory.pop();
+ if(atlasViewHistory[atlasViewHistory.length-1]===targetView)atlasViewHistory.pop();
  atlasOpenViewBase(targetView);atlasLevelHistory=[];
  if(targetView==="shape")fpOpenCategory(c.category);
  if(Number.isInteger(c.item))fpOpenSubcategory(c.item);
