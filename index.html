@@ -194,48 +194,7 @@ html,body{background:#fff}.top{background:rgba(255,255,255,.96);border-bottom:1p
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js">
-const fpData = {
- geometry:{number:"01 / GEOMETRY",title:"GEOMETRY",description:"幾何與立面構成。觀察開口、比例、凹凸、分割，以及構件如何組成立面。",items:[["單開口","一個主要窗洞；可再觀察位置、寬高比例與牆面留白。"],["多開口","兩個以上窗洞；記錄數量、寬窄組合與排列節奏。"],["特殊形式","不規則、非對稱或複合式開口。"],["立面比例","窗洞、牆面、樓層與整體立面的比例關係。"],["凹凸與分割","凹槽、凸出、水平／垂直分割及立面層次。"],["構件排列","窗框、陽台、欄杆與其他構件的相對位置。"]]},
- texture:{number:"02 / TEXTURE",title:"TEXTURE",description:"材質紋理。記錄表面材料、顆粒、裂痕、反光與觸覺般的視覺特徵。",items:[["石材裂痕","天然裂紋、斷面、風化與磨耗痕跡。"],["洗石子顆粒","顆粒尺寸、密度、分布與骨材色彩。"],["水泥肌理","模板痕、抹痕、孔洞、粗糙或平滑表面。"],["釉面與反光","釉面質感、光澤、反射與不同光照下的色彩變化。"],["其他表面","塗料、金屬、玻璃與複合材質的表面特徵。"]]},
- pattern:{number:"03 / PATTERN",title:"PATTERN",description:"排列與重複圖樣。觀察單元如何組合、變化，以及圖樣在不同尺度下的節奏。",items:[["馬賽克排列","單元尺寸、拼接方式、跳色與接縫。"],["規則重複","固定單元、等距排列與週期性變化。"],["隨機排列","沒有明顯固定順序的單元分布。"],["半隨機排列","存在局部規則，但整體帶有變化。"],["方向性圖樣","沿水平、垂直、斜向或曲線方向延展。"]]},
- ornament:{number:"04 / ORNAMENT",title:"ORNAMENT",description:"裝飾與圖騰。記錄附加於立面或材質表面的裝飾構件、圖像與象徵形式。",items:[["水泥裝飾","預鑄或現場製作的水泥裝飾構件。"],["浮雕與凹雕","表面起伏、刻線與立體圖像。"],["花磚","具裝飾性圖案的單片或組合磁磚。"],["雕刻","石材、木材或其他材料上的刻紋與造型。"],["圖騰與符號","具象、抽象、象徵性或地方性的視覺符號。"]]}
-};
-const fpAttributes = ["Regular","Repetitive","Random","Semi-random","Organic","Directional"];
-let fpCategory = "geometry";
-function fpRenderTags(){
- document.getElementById("fpTags").innerHTML = fpAttributes.map(t => '<button class="fp-tag" onclick="fpToggleTag(this)">'+t+'</button>').join("");
-}
-function fpToggleTag(el){el.classList.toggle("active");}
-function fpShowLevel(n){
- document.getElementById("fpLevel1").hidden = n !== 1;
- document.getElementById("fpLevel2").hidden = n !== 2;
- document.getElementById("fpLevel3").hidden = n !== 3;
- document.querySelector("#shape .fp-index").textContent = n === 1 ? "01 — 04" : "0"+n+" / 03";
-}
-function fpOpenCategory(key){
- fpCategory = key;
- const d = fpData[key];
- document.getElementById("fpCategoryNumber").textContent = d.number;
- document.getElementById("fpCategoryTitle").textContent = d.title;
- document.getElementById("fpCategoryDescription").textContent = d.description;
- document.getElementById("fpCrumbCategory").textContent = d.title;
- document.getElementById("fpSubcategories").innerHTML = d.items.map((item,i) =>
-  '<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><span class="fp-sub-index">0'+(i+1)+'</span><span><b>'+item[0]+'</b><small>'+item[1]+'</small></span><span>↗</span></button>'
- ).join("");
- fpShowLevel(2);
-}
-function fpOpenSubcategory(i){
- const d = fpData[fpCategory], item = d.items[i];
- document.getElementById("fpCrumbSubcategory").textContent = item[0];
- document.getElementById("fpBackCategory").textContent = d.title;
- document.getElementById("fpCaseTitle").textContent = item[0];
- document.getElementById("fpCaseDescription").textContent = item[1];
- document.getElementById("fpCaseObservation").textContent = item[1];
- document.getElementById("fpCaseTags").innerHTML = fpAttributes.map(t => '<span class="fp-tag">'+t+'</span>').join("");
- fpShowLevel(3);
-}
-function fpBackToCategory(){fpOpenCategory(fpCategory);}
-fpRenderTags();
+
 
 </script>
 <script>
@@ -278,5 +237,47 @@ function closeSelection(){const p=document.getElementById('selectionPanel');if(p
 buildPaletteList();
 document.querySelectorAll('.county').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('.county').forEach(c=>c.style.opacity='.42');el.style.opacity='1';let name=el.dataset.county;document.getElementById('countyTitle').textContent=name;let idx=(['台北','台中','台南','高雄','新北','桃園','基隆','新竹','苗栗','彰化','南投','雲林','嘉義','屏東','宜蘭','花蓮','台東'].indexOf(name))%palettes.length;let p=palettes[idx];document.getElementById('countyText').textContent='此縣市的代表色票為示範指派，尚未經採集與統計驗證。正式版將依建築樣本數、色彩出現率與相對其他地區的差異度計算。';document.getElementById('countyPalette').innerHTML=`<button class="palette-card" style="width:100%;margin-top:12px;text-align:left" onclick="showPalette(${idx})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>查看色票細節 ↗</small></button>`}));
 
+const fpData = {
+ geometry:{number:"01 / GEOMETRY",title:"GEOMETRY",description:"幾何與立面構成。觀察開口、比例、凹凸、分割，以及構件如何組成立面。",items:[["單開口","一個主要窗洞；可再觀察位置、寬高比例與牆面留白。"],["多開口","兩個以上窗洞；記錄數量、寬窄組合與排列節奏。"],["特殊形式","不規則、非對稱或複合式開口。"],["立面比例","窗洞、牆面、樓層與整體立面的比例關係。"],["凹凸與分割","凹槽、凸出、水平／垂直分割及立面層次。"],["構件排列","窗框、陽台、欄杆與其他構件的相對位置。"]]},
+ texture:{number:"02 / TEXTURE",title:"TEXTURE",description:"材質紋理。記錄表面材料、顆粒、裂痕、反光與觸覺般的視覺特徵。",items:[["石材裂痕","天然裂紋、斷面、風化與磨耗痕跡。"],["洗石子顆粒","顆粒尺寸、密度、分布與骨材色彩。"],["水泥肌理","模板痕、抹痕、孔洞、粗糙或平滑表面。"],["釉面與反光","釉面質感、光澤、反射與不同光照下的色彩變化。"],["其他表面","塗料、金屬、玻璃與複合材質的表面特徵。"]]},
+ pattern:{number:"03 / PATTERN",title:"PATTERN",description:"排列與重複圖樣。觀察單元如何組合、變化，以及圖樣在不同尺度下的節奏。",items:[["馬賽克排列","單元尺寸、拼接方式、跳色與接縫。"],["規則重複","固定單元、等距排列與週期性變化。"],["隨機排列","沒有明顯固定順序的單元分布。"],["半隨機排列","存在局部規則，但整體帶有變化。"],["方向性圖樣","沿水平、垂直、斜向或曲線方向延展。"]]},
+ ornament:{number:"04 / ORNAMENT",title:"ORNAMENT",description:"裝飾與圖騰。記錄附加於立面或材質表面的裝飾構件、圖像與象徵形式。",items:[["水泥裝飾","預鑄或現場製作的水泥裝飾構件。"],["浮雕與凹雕","表面起伏、刻線與立體圖像。"],["花磚","具裝飾性圖案的單片或組合磁磚。"],["雕刻","石材、木材或其他材料上的刻紋與造型。"],["圖騰與符號","具象、抽象、象徵性或地方性的視覺符號。"]]}
+};
+const fpAttributes = ["Regular","Repetitive","Random","Semi-random","Organic","Directional"];
+let fpCategory = "geometry";
+function fpRenderTags(){
+ document.getElementById("fpTags").innerHTML = fpAttributes.map(t => '<button class="fp-tag" onclick="fpToggleTag(this)">'+t+'</button>').join("");
+}
+function fpToggleTag(el){el.classList.toggle("active");}
+function fpShowLevel(n){
+ document.getElementById("fpLevel1").hidden = n !== 1;
+ document.getElementById("fpLevel2").hidden = n !== 2;
+ document.getElementById("fpLevel3").hidden = n !== 3;
+ document.querySelector("#shape .fp-index").textContent = n === 1 ? "01 — 04" : "0"+n+" / 03";
+}
+function fpOpenCategory(key){
+ fpCategory = key;
+ const d = fpData[key];
+ document.getElementById("fpCategoryNumber").textContent = d.number;
+ document.getElementById("fpCategoryTitle").textContent = d.title;
+ document.getElementById("fpCategoryDescription").textContent = d.description;
+ document.getElementById("fpCrumbCategory").textContent = d.title;
+ document.getElementById("fpSubcategories").innerHTML = d.items.map((item,i) =>
+  '<button class="fp-subcategory" onclick="fpOpenSubcategory('+i+')"><span class="fp-sub-index">0'+(i+1)+'</span><span><b>'+item[0]+'</b><small>'+item[1]+'</small></span><span>↗</span></button>'
+ ).join("");
+ fpShowLevel(2);
+}
+function fpOpenSubcategory(i){
+ const d = fpData[fpCategory], item = d.items[i];
+ document.getElementById("fpCrumbSubcategory").textContent = item[0];
+ document.getElementById("fpBackCategory").textContent = d.title;
+ document.getElementById("fpCaseTitle").textContent = item[0];
+ document.getElementById("fpCaseDescription").textContent = item[1];
+ document.getElementById("fpCaseObservation").textContent = item[1];
+ document.getElementById("fpCaseTags").innerHTML = fpAttributes.map(t => '<span class="fp-tag">'+t+'</span>').join("");
+ fpShowLevel(3);
+}
+function fpBackToCategory(){fpOpenCategory(fpCategory);}
+fpRenderTags();
 </script>
 </body></html>
