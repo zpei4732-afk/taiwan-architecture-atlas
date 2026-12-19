@@ -966,18 +966,23 @@ function fpCurrentLevel(){
  for(let n=5;n>=1;n--){const el=document.getElementById("fpLevel"+n);if(el&&!el.hidden)return n;}
  return 1;
 }
+let atlasLevelHistory=[];
+function fpCurrentLevel(){
+ for(let n=5;n>=1;n--){const el=document.getElementById("fpLevel"+n);if(el&&!el.hidden)return n;}
+ return 1;
+}
 function fpShowLevel(n,fromBack=false){
  const current=fpCurrentLevel();
  if(!fromBack&&current!==n)atlasLevelHistory.push(current);
  [1,2,3,4,5].forEach(level=>{const el=document.getElementById("fpLevel"+level);if(el)el.hidden=level!==n;});
  const activeGeometry=document.getElementById("geometry").classList.contains("active");
  const root=document.getElementById(activeGeometry?"geometry":"shape");
- const heading=root?.querySelector(".fp-heading");
+ const heading=root?root.querySelector(".fp-heading"):null;
  if(heading)heading.style.display=(activeGeometry?n===2:n===1)?"":"none";
- const ix=root?.querySelector(".fp-index");
+ const ix=root?root.querySelector(".fp-index"):null;
  if(ix)ix.textContent=activeGeometry?("0"+Math.max(1,n-1)+" / 04"):("0"+n+" / 05");
+ if(typeof atlasUpdateNavigation==="function")atlasUpdateNavigation();
 }
-function fpBackToIndex(){fpShowLevel(fpCategory==="geometry"?2:1);}
 const fpDemoBuildings={
  geometry:[["台北街屋連續窗洞","台北","窗洞比例／連續開口",364,104],["台南街屋立面","台南","立面分割／騎樓開口",215,522]],
  texture:[["台北洗石子街屋","台北","洗石子顆粒表面",364,104],["台南磨石子立面","台南","磨石子與塗料表面",215,522]],
@@ -1008,16 +1013,19 @@ function renderShapeCategoryPalettes(){
 function showShapePalette(i){
  fpPaletteReturnContext={category:fpCategory,level:5,item:window.fpCurrentSubcategoryIndex,leaf:window.fpCurrentLeafIndex,caseIndex:window.fpCurrentCaseIndex};
  showPalette(i);
- document.getElementById("paletteReturnShape").hidden=false;
+ document.getElementById("paletteReturnShape").hidden=true;
 }
 function returnFromShapePalette(){
  const c=fpPaletteReturnContext;document.getElementById("paletteReturnShape").hidden=true;
  if(!c){openView("shape");return;}
- openView(c.category==="geometry"?"geometry":"shape");
+ const targetView=c.category==="geometry"?"geometry":"shape";
+ if(atlasViewHistory[atlasViewHistory.length-1]===targetView)atlasViewHistory.pop();
+ atlasOpenViewBase(targetView);atlasLevelHistory=[];
  fpOpenCategory(c.category);
  if(Number.isInteger(c.item))fpOpenSubcategory(c.item);
  if(Number.isInteger(c.leaf))fpOpenItem(c.leaf);
  if(Number.isInteger(c.caseIndex))fpOpenCase(c.caseIndex);
+ atlasUpdateNavigation();
 }
 
 const fpLeafData={
