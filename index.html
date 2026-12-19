@@ -90,6 +90,21 @@ main{padding-top:0}
 :root{--bg:#fff;--paper:#fff;--ink:#20211e;--muted:#77786f;--line:#deded9}
 html,body{background:#fff}.top{background:rgba(255,255,255,.96);border-bottom:1px solid #e4e4e0}
 #color .canvasbox{background:#fff}
+#color .evolution-layout{position:relative;display:block}
+#color .evolution-scroll{height:calc(100vh - 125px);min-height:470px;overflow:auto;position:relative;background:#fff;border-top:1px solid #eee}
+#color .evolution-heading{position:sticky;top:0;z-index:3;display:flex;justify-content:space-around;gap:40px;padding:18px 30px 12px;background:rgba(255,255,255,.96);border-bottom:1px solid #eee;font-size:10px;letter-spacing:.12em;color:#777;min-width:900px}
+#color .evolution-tree{min-width:1100px;padding:12px 24px 50px}
+#color .evolution-tree svg{display:block;width:100%;height:auto;overflow:visible}
+.evo-edge{fill:none;stroke:#c9c9c3;stroke-width:1.25}
+.evo-node{cursor:pointer;outline:none}
+.evo-node .evo-ring{fill:#fff;stroke:#bdbdb6;stroke-width:1.2;transition:stroke .18s,stroke-width .18s}
+.evo-node:hover .evo-ring,.evo-node:focus .evo-ring,.evo-node.selected .evo-ring{stroke:#222;stroke-width:2}
+.evo-node text{font:11px Arial,"Noto Sans TC",sans-serif;fill:#555;text-anchor:middle}
+.evo-node .evo-caption{font-size:10px;fill:#777}
+#color .side{display:none;position:absolute;z-index:5;right:18px;top:18px;width:min(310px,calc(100% - 36px));min-height:0;max-height:calc(100% - 36px);overflow:auto;box-shadow:0 12px 40px rgba(30,30,25,.12)}
+#color .side.visible{display:block}
+@media(max-width:760px){#color .evolution-scroll{height:calc(100vh - 112px);min-height:430px}#color .side{right:10px;top:auto;bottom:16px;width:calc(100% - 20px);max-height:48%}.evolution-heading{min-width:760px}}
+
 #shape{padding:36px 0 80px}
 .fp-heading{display:flex;justify-content:space-between;align-items:end;padding:0 0 36px;border-bottom:1px solid #d9d9d4}
 .fp-kicker,.fp-subtitle,.fp-index,.fp-label,.fp-number,.fp-level-mark{font-size:10px;letter-spacing:.15em;color:#777}
@@ -357,7 +372,7 @@ button:focus-visible{outline-color:#555555}
 
 <section id="color" class="view">
  <div class="color-tools"><button class="quiet-link" onclick="openView('home')">← 返回入口</button><button class="quiet-link" onclick="openView('palettes')">全部色票 ↗</button></div>
- <div class="layout"><div class="canvasbox"><canvas id="network"></canvas><div class="canvasnote">DRAG TO ROTATE　·　SCROLL TO ZOOM</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COLOR</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">顏色關係與色票目前為示範資料。</div></aside></div>
+ <div class="evolution-layout"><div class="evolution-scroll"><div class="evolution-heading"><span>LEVEL 01 / 雙色基礎組合</span><span>LEVEL 02 / 三色延伸組合</span></div><div id="evolutionTree" class="evolution-tree" aria-label="色彩組合演化關係圖"></div><div class="canvasnote">SHARED COLOR PAIRS　·　PARALLEL BRANCHES</div></div><aside class="side" id="selectionPanel"><button class="panel-close" onclick="closeSelection()">×</button><div class="smallcaps">SELECTED COMBINATION</div><h3 id="nodeTitle"></h3><div id="selection"></div><div class="notice">目前為示範資料；雙色基礎組合由現有三色示範色票推導。</div></aside></div>
 </section>
 
 <section id="palettes" class="view">
@@ -466,108 +481,85 @@ function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
- const canvas=document.getElementById('network');
- if(!canvas||!document.getElementById('color').classList.contains('active'))return;
- if(!window.THREE){canvas.outerHTML='<div style="padding:30px">Three.js 載入失敗。請確認網路連線後重新整理。</div>';return}
- if(renderer){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();return}
- scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
- camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(0,0,14);
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight);
- raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
- const positions=Array.from({length:8},()=>[(Math.random()-.5)*9,(Math.random()-.5)*5.8,(Math.random()-.5)*.4]);
- const geo=new THREE.CircleGeometry(.48,64);
- positions.forEach((pos,i)=>{
-  const mat=new THREE.MeshBasicMaterial({color:hexes[i],side:THREE.DoubleSide});
-  const disc=new THREE.Mesh(geo,mat);disc.position.set(...pos);
-  disc.userData={index:i,base:pos};disc.renderOrder=2;scene.add(disc);balls.push(disc);
- });
- let pointerStart=null,dragging=false,lastX=0,lastY=0;
- function relatedIndices(i){
-  const found=new Set();
-  palettes.filter(p=>p.colors.includes(hexes[i])).forEach(p=>p.colors.forEach(c=>{
-   const j=hexes.indexOf(c);if(j!==-1&&j!==i)found.add(j);
-  }));
-  return [...found];
- }
- function drawRelations(){
-  relationLines.forEach(o=>{scene.remove(o);o.geometry.dispose();o.material.dispose()});relationLines=[];
-  if(selected<0)return;
-  relatedIndices(selected).forEach(j=>{
-   const geometry=new THREE.BufferGeometry().setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
-   const material=new THREE.LineBasicMaterial({color:'#555b63',transparent:true,opacity:.95,depthTest:false});
-   const line=new THREE.Line(geometry,material);line.renderOrder=1;line.userData.target=j;
-   scene.add(line);relationLines.push(line);
-  });
- }
- function updateRelationLines(){
-  if(selected<0)return;
-  relationLines.forEach(line=>{
-   const j=line.userData.target;
-   line.geometry.setFromPoints([balls[selected].position.clone(),balls[j].position.clone()]);
-  });
- }
- function selectNode(i){
-  selected=i;
-  balls.forEach((b,j)=>{
-   b.scale.setScalar(j===i?2.35:1);
-   b.material.opacity=(j===i||relatedIndices(i).includes(j))?1:.22;
-   b.material.transparent=true;
-  });
-  const panel=document.getElementById('selectionPanel');panel.classList.add('visible');
-  document.getElementById('nodeTitle').textContent=names[i]+'　'+hexes[i];
-  const related=relatedIndices(i);
-  const combinations=palettes.map((p,index)=>({p,index})).filter(x=>x.p.colors.includes(hexes[i]));
-  document.getElementById('selection').innerHTML=
-   '<p>中心顏色與其他色塊之間的連線，代表它們共同出現在同一組示範色票中。點選連線端點，可切換中心顏色。</p>'+
-   '<div class="smallcaps" style="margin:18px 0 8px">RELATED COLORS</div>'+
-   related.map(j=>'<button class="related-palette" onclick="window.selectAtlasColor('+j+')"><span class="mini-swatches"><i style="background:'+hexes[j]+'"></i></span><span>'+names[j]+'　<small>'+hexes[j]+' ↗</small></span></button>').join('')+
-   '<div class="smallcaps" style="margin:18px 0 8px">COLOR COMBINATIONS</div>'+
-   combinations.map(x=>'<button class="related-palette" onclick="showPalette('+x.index+')"><span class="mini-swatches">'+x.p.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+x.p.name+' <small>↗</small></span></button>').join('')+
-   '<div class="notice">顏色關係與色票目前為示範資料。</div>';
-  drawRelations();
- }
- window.selectAtlasColor=selectNode;
- canvas.addEventListener('pointerdown',e=>{
-  pointerStart={x:e.clientX,y:e.clientY};dragging=false;lastX=e.clientX;lastY=e.clientY;
- });
- canvas.addEventListener('pointermove',e=>{
-  if(!pointerStart)return;
-  const dx=e.clientX-lastX,dy=e.clientY-lastY;
-  if(Math.abs(e.clientX-pointerStart.x)+Math.abs(e.clientY-pointerStart.y)>6)dragging=true;
-  if(dragging){scene.rotation.y+=dx*.003;scene.rotation.x+=dy*.002;lastX=e.clientX;lastY=e.clientY;}
- });
- canvas.addEventListener('pointerup',e=>{
-  if(!pointerStart)return;
-  if(!dragging){
-   const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
-   raycaster.setFromCamera(mouse,camera);
-   const hits=raycaster.intersectObjects(balls);
-   if(hits.length)selectNode(hits[0].object.userData.index);
-   else if(selected!==-1)closeSelection();
+ const host=document.getElementById('evolutionTree');
+ if(!host||!document.getElementById('color').classList.contains('active'))return;
+ if(host.dataset.built==='true')return;
+ host.dataset.built='true';
+ const pairMap=new Map();
+ palettes.forEach((p,index)=>{
+  const colors=p.colors.map(c=>hexes.indexOf(c)).sort((a,b)=>a-b);
+  for(let a=0;a<colors.length;a++)for(let b=a+1;b<colors.length;b++){
+   const key=colors[a]+'-'+colors[b];
+   if(!pairMap.has(key))pairMap.set(key,{key,colors:[colors[a],colors[b]],children:[]});
+   pairMap.get(key).children.push(index);
   }
-  pointerStart=null;dragging=false;
  });
- canvas.addEventListener('pointercancel',()=>{pointerStart=null;dragging=false});
- canvas.addEventListener('wheel',e=>{camera.position.z=Math.max(8,Math.min(20,camera.position.z+e.deltaY*.01))},{passive:true});
- function tick(t){
-  anim=requestAnimationFrame(tick);
-  balls.forEach((b,i)=>{
-   const [x,y,z]=b.userData.base;
-   const tx=selected===i?0:x+Math.cos(t*.00022+i*1.3)*.22;
-   const ty=selected===i?0:y+Math.sin(t*.0003+i*1.7)*.22;
-   b.position.x+=(tx-b.position.x)*.035;b.position.y+=(ty-b.position.y)*.035;b.position.z+=(z-b.position.z)*.035;
-  });
-  if(selected!==-1)updateRelationLines();
-  renderer.render(scene,camera);
+ const pairs=[...pairMap.values()];
+ const width=Math.max(1120,pairs.length*92+80),height=510;
+ const pairY=116,tripleY=365;
+ const pairX=new Map(pairs.map((p,i)=>[p.key,45+(i+.5)*(width-90)/pairs.length]));
+ const tripleX=palettes.map((p,i)=>100+(i+.5)*(width-200)/palettes.length);
+ const edges=[];
+ palettes.forEach((p,pi)=>{
+  const ids=p.colors.map(c=>hexes.indexOf(c)).sort((a,b)=>a-b);
+  for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){
+   const key=ids[a]+'-'+ids[b],x1=pairX.get(key),x2=tripleX[pi];
+   edges.push('<path class="evo-edge" d="M '+x1+' '+(pairY+40)+' C '+x1+' 245, '+x2+' 235, '+x2+' '+(tripleY-42)+'"/>');
+  }
+ });
+ function nodeMarkup(colors,cx,cy,r,title,sub,type,key){
+  const angles=colors.length===2?[-35,35]:[-90,30,150];
+  const dots=colors.map((idx,i)=>{
+   const angle=angles[i]*Math.PI/180,rr=colors.length===2?14:15;
+   const x=cx+Math.cos(angle)*rr,y=cy+Math.sin(angle)*rr;
+   return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+hexes[idx]+'" stroke="#fff" stroke-width="1.2"/>';
+  }).join('');
+  return '<g class="evo-node" role="button" tabindex="0" data-type="'+type+'" data-key="'+key+'" aria-label="'+title+'"><circle class="evo-ring" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>'+dots+'<text x="'+cx+'" y="'+(cy+r+19)+'">'+title+'</text><text class="evo-caption" x="'+cx+'" y="'+(cy+r+33)+'">'+sub+'</text></g>';
  }
- tick(0);
- window.addEventListener('resize',()=>{
-  if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;
-  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+ const pairNodes=pairs.map((p,i)=>nodeMarkup(p.colors,pairX.get(p.key),pairY,34,p.colors.map(k=>names[k]).join('・'),p.children.length+' 個延伸組合','pair',p.key)).join('');
+ const tripleNodes=palettes.map((p,i)=>nodeMarkup(p.colors.map(c=>hexes.indexOf(c)),tripleX[i],tripleY,39,p.name,'PALETTE '+p.id,'triple',String(i))).join('');
+ host.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="group" aria-label="雙色組合連接至三色延伸組合">'+edges.join('')+pairNodes+tripleNodes+'</svg>';
+ function chooseNode(el){
+  host.querySelectorAll('.evo-node').forEach(n=>n.classList.toggle('selected',n===el));
+  const type=el.dataset.type,key=el.dataset.key;
+  const panel=document.getElementById('selectionPanel');
+  panel.classList.add('visible');
+  let title='',body='';
+  if(type==='pair'){
+   const pair=pairs.find(p=>p.key===key);
+   const indices=pair.children;
+   title=pair.colors.map(i=>names[i]).join('・');
+   body='<p>這組雙色是共同基礎。以下三色組合都包含這兩個顏色，因此從同一分支平行延伸。</p><div class="smallcaps" style="margin:18px 0 8px">PARALLEL EXTENSIONS</div>'+
+    indices.map(i=>'<button class="related-palette" onclick="window.selectEvolutionNode(\'triple\','+i+')"><span class="mini-swatches">'+palettes[i].colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+palettes[i].name+' <small>↗</small></span></button>').join('');
+  }else{
+   const i=Number(key),p=palettes[i];
+   title=p.name;
+   const ids=p.colors.map(c=>hexes.indexOf(c)).sort((a,b)=>a-b);
+   const parentPairs=[];
+   for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){
+    const k=ids[a]+'-'+ids[b],pair=pairs.find(q=>q.key===k);
+    if(pair)parentPairs.push(pair);
+   }
+   body='<p>這組三色組合由以下雙色基礎共同連結。每個基礎也可能延伸出其他平行組合。</p><div class="smallcaps" style="margin:18px 0 8px">SHARED PAIR BASES</div>'+
+    parentPairs.map(q=>'<button class="related-palette" onclick="window.selectEvolutionNode(\'pair\',\''+q.key+'\')"><span class="mini-swatches"><i style="background:'+hexes[q.colors[0]]+'"></i><i style="background:'+hexes[q.colors[1]]+'"></i></span><span>'+q.colors.map(k=>names[k]).join('・')+' <small>↗</small></span></button>').join('')+
+    '<button class="related-palette" onclick="showPalette('+i+')"><span>查看材質、比例與圖樣細節 ↗</span></button>';
+  }
+  document.getElementById('nodeTitle').textContent=title;
+  document.getElementById('selection').innerHTML=body;
+ }
+ host.querySelectorAll('.evo-node').forEach(el=>{
+  el.addEventListener('click',()=>chooseNode(el));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseNode(el)}});
  });
+ window.selectEvolutionNode=(type,key)=>{
+  const el=host.querySelector('.evo-node[data-type="'+type+'"][data-key="'+key+'"]');
+  if(el){chooseNode(el);el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
+ };
 }
-function closeSelection(){const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');relationLines.forEach(o=>scene&&scene.remove(o));relationLines=[];selected=-1}
+function closeSelection(){
+ const p=document.getElementById('selectionPanel');if(p)p.classList.remove('visible');
+ document.querySelectorAll('#evolutionTree .evo-node').forEach(n=>n.classList.remove('selected'));
+}
 buildPaletteList();
 
 const mapSvg=document.getElementById('twmap');
