@@ -337,7 +337,7 @@ button:focus-visible{outline-color:#555555}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
+<header class="top"><div class="brand">TAIWAN ARCHITECTURE ATLAS</div><nav class="primary-nav" aria-label="主要分類"><button data-view="color" onclick="openView('color')">色彩</button><button data-view="region" onclick="openView('region')">地區</button><button data-view="shape" onclick="openView('shape')">形態</button></nav><div class="issue">FIELD ATLAS / 03</div></header>
 <main>
 <section id="home" class="view active">
  <div class="landing-explore" id="landingExplore" onmouseleave="landingHideDetail()">
@@ -389,6 +389,31 @@ button:focus-visible{outline-color:#555555}
 </section>
 
 
+<section id="shape" class="view">
+ <div class="subnav"><button class="back" onclick="openView('home')">← 返回入口</button><button class="active">形態與圖樣</button></div>
+ <div class="fp-heading"><div><div class="fp-kicker">03 / FORM &amp; PATTERN</div><h1>形態與圖樣</h1><div class="fp-subtitle">ARCHITECTURAL FORM / SURFACE LANGUAGE</div></div><div class="fp-index">01 — 04</div></div>
+ <div id="fpLevel1" class="fp-level">
+  <div class="fp-intro"><p>從建築開口、材質紋理、排列圖樣與裝飾構件，辨識地方建築的視覺語彙。</p><span class="fp-level-mark">LEVEL 01 / CATEGORIES</span></div>
+  <div class="fp-categories">
+   <button class="fp-category" onclick="fpOpenCategory('geometry')"><span class="fp-number">01</span><span><b>GEOMETRY</b><small>開口、窗洞比例與立面構成</small></span><span class="fp-arrow">↗</span></button>
+   <button class="fp-category" onclick="fpOpenCategory('texture')"><span class="fp-number">02</span><span><b>TEXTURE</b><small>材質、表面肌理與反光</small></span><span class="fp-arrow">↗</span></button>
+   <button class="fp-category" onclick="fpOpenCategory('pattern')"><span class="fp-number">03</span><span><b>PATTERN</b><small>單元排列、拼接與重複節奏</small></span><span class="fp-arrow">↗</span></button>
+   <button class="fp-category" onclick="fpOpenCategory('ornament')"><span class="fp-number">04</span><span><b>ORNAMENT</b><small>裝飾構件、浮雕、花磚與圖騰</small></span><span class="fp-arrow">↗</span></button>
+  </div>
+  <div class="fp-attributes"><div><span class="fp-label">CROSS-CATEGORY ATTRIBUTES</span><span class="fp-label">跨分類觀察屬性</span></div><div class="fp-tags"><span class="fp-tag">Regular</span><span class="fp-tag">Repetitive</span><span class="fp-tag">Random</span><span class="fp-tag">Semi-random</span><span class="fp-tag">Organic</span><span class="fp-tag">Directional</span></div><p>這些是可套用於不同案例的觀察屬性，不是額外分類。</p></div>
+ </div>
+ <div id="fpLevel2" class="fp-level" hidden>
+  <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><span id="fpCrumbCategory"></span></div>
+  <div class="fp-section-title"><div><span class="fp-kicker" id="fpCategoryNumber"></span><h2 id="fpCategoryTitle"></h2><p id="fpCategoryDescription"></p></div><span class="fp-level-mark">LEVEL 02 / INDEX</span></div>
+  <div id="fpSubcategories" class="fp-subcategories"></div>
+ </div>
+ <div id="fpLevel3" class="fp-level" hidden>
+  <div class="fp-breadcrumb"><button onclick="fpShowLevel(1)">FORM &amp; PATTERN</button><span>／</span><button id="fpBackCategory" onclick="fpBackToCategory()"></button><span>／</span><span id="fpCrumbSubcategory"></span></div>
+  <div class="fp-section-title"><div><span class="fp-kicker">CASE STUDY / VISUAL NOTE</span><h2 id="fpCaseTitle"></h2><p id="fpCaseDescription"></p></div><span class="fp-level-mark">LEVEL 03 / DETAIL</span></div>
+  <div class="fp-case-layout"><div class="fp-case-visual"><div class="fp-line-placeholder"><span>ARCHITECTURAL DETAIL / IMAGE PLACEHOLDER</span><svg viewBox="0 0 600 260" aria-hidden="true"><g fill="none" stroke="#aaa" stroke-width="1.2"><path d="M55 220V35H545V220Z M95 220V80H245V220 M280 220V80H505V220 M95 80H245 M280 80H505 M55 55H545 M55 220H545"/></g></svg><p>建築照片、局部細節與立面線稿將在案例資料建立後呈現。</p></div></div><div class="fp-case-meta"><div><span>OBSERVATION</span><p id="fpCaseObservation"></p></div><div><span>CROSS-CATEGORY TAGS</span><div id="fpCaseTags" class="fp-tags fp-case-tags"></div></div><div><span>LOCATION / MATERIAL</span><p>地區與材質資訊待實際案例資料補入。</p></div></div></div>
+ </div>
+</section>
+
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js">
 
@@ -437,7 +462,7 @@ function landingHideDetail(){
   window.landingCurrent=null;
  }
 }
-function openView(id){if(id==='shape')id='region';document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');const colorViews=['color','palettes','paletteDetail'];document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection()}
+function openView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));const target=document.getElementById(id);if(!target)return;target.classList.add('active');const colorViews=['color','palettes','paletteDetail'];document.querySelectorAll('.primary-nav button').forEach(b=>b.classList.toggle('active',colorViews.includes(id)?b.dataset.view==='color':b.dataset.view===id));if(id==='color')setTimeout(initNetwork,50);if(id!=='color')closeSelection();if(id==='shape')fpShowLevel(1)}
 function buildPaletteList(){const el=document.getElementById('paletteList');el.innerHTML=palettes.map((p,i)=>`<button class="palette-card" onclick="showPalette(${i})"><div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${p.name}</strong><small>PALETTE ${p.id}　·　${p.material}</small></button>`).join('')}
 function showPalette(i){const p=palettes[i];document.getElementById('detailNo').textContent='PALETTE / '+p.id;document.getElementById('detailTitle').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('proportion').innerHTML=p.colors.map((c,j)=>`<span style="width:${p.ratios[j]}%;background:${c}"></span>`).join('');document.getElementById('ratioLabels').innerHTML=p.colors.map((c,j)=>`<div>● ${c}　${p.ratios[j]}%</div>`).join('');document.getElementById('texture').className='material-sample '+p.texture;document.getElementById('materialTitle').textContent=p.material;document.getElementById('materialText').textContent=p.matText;document.getElementById('patternText').textContent=p.pattern;openView('paletteDetail')}
 function initNetwork(){
