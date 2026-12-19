@@ -1078,9 +1078,19 @@ function regionAtlasRender(){
   const representative=regionAtlasRepresentative();
   html+='<div class="region-atlas-overview"><div><p>'+(category==="color"?"觀察本地建築的色彩搭配、主輔色關係，以及色彩如何隨材料與光線產生變化。":"觀察本地建築的開口、立面構成、材質紋理、排列圖樣與裝飾形式。")+'</p></div><button class="quiet-link region-stat-button" onclick="regionAtlasSetPage(\'stats\')">查看統計版本 ↗</button></div>';
   html+='<div class="region-atlas-representative" style="background-image:linear-gradient(90deg,rgba(0,0,0,.56),rgba(0,0,0,.08)),url(\''+representative.photo+'\')"><div><small>FEATURED BUILDING / DEMO</small><h3>'+regionAtlasEscape(representative.name)+'</h3><p>'+regionAtlasEscape(representative.type)+' · '+regionAtlasEscape(representative.material)+'</p><button onclick="regionAtlasBuildingDetail(\'representative\',0)">→ 查看'+regionAtlasEscape(representative.name)+'</button></div></div>';
-  html+='<div class="region-atlas-section"><div class="region-atlas-section-head"><div><h3>較具代表性的'+label+'項目</h3><p>以下為示意項目，色彩卡以建物／材質照片搭配色票呈現。</p></div><button class="quiet-link" onclick="regionAtlasSetPage(\'all\')">顯示全部項目 ↗</button></div><div class="region-atlas-cards '+(category==="color"?"is-poster":"")+'">'+items.slice(0,4).map(x=>regionAtlasCard(x)).join("")+'</div></div>'+note;
+  if(category==="color"){
+   html+='<div class="region-atlas-section"><div class="region-atlas-section-head"><div><h3>較具代表性的色彩項目</h3><p>以建築表面、材料與光照作為色彩觀察線索。</p></div><button class="quiet-link" onclick="regionAtlasSetPage(\'all\')">顯示全部項目 ↗</button></div><div class="region-atlas-cards is-poster">'+items.slice(0,4).map((x,i)=>regionAtlasCard(x,i)).join("")+'</div></div>';
+  }else{
+   const groups=[["texture","TEXTURE","材質紋理"],["pattern","PATTERN","排列圖樣"],["ornament","ORNAMENT","裝飾形式"]];
+   const explanations={texture:"表面顆粒、裂痕、磨耗、反光與施工痕跡。",pattern:"單元尺寸、排列規則、重複節奏與疏密變化。",ornament:"裝飾構件、浮雕、花磚、雕刻與象徵性圖像。"};
+   html+='<div class="region-atlas-form-groups">'+groups.map(([key,title,desc])=>{
+    const groupItems=items.filter(x=>x.group===key);
+    return '<section class="region-atlas-section region-atlas-form-group"><div class="region-atlas-section-head"><div><span class="smallcaps">'+title+'</span><h3>'+desc+'</h3><p>'+explanations[key]+'</p></div><button class="quiet-link" onclick="regionAtlasSetPage(\'all\',null,\''+key+'\')">顯示全部 ↗</button></div><div class="region-atlas-cards">'+groupItems.slice(0,3).map((x,i)=>regionAtlasCard(x,i)).join("")+'</div></section>';
+   }).join("")+'</div>';
+  }
+  html+=note;
  }else if(regionAtlasState.page==="all"){
-  html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'overview\')">← 返回概論</button><h3>'+regionAtlasEscape(region)+'｜全部'+label+'項目</h3><p>選擇項目查看說明與相關建物案例。</p><div class="region-atlas-list">'+items.map(x=>regionAtlasListItem(x)).join("")+'</div>'+note+'</div>';
+  html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'overview\')">← 返回概論</button><h3>'+regionAtlasEscape(region)+'｜全部'+label+'項目</h3><p>選擇項目查看說明與相關建物案例。</p><div class="region-atlas-list">'+(regionAtlasState.group?items.filter(x=>x.group===regionAtlasState.group):items).map(x=>regionAtlasListItem(x)).join("")+'</div>'+note+'</div>';
  }else if(regionAtlasState.page==="detail"&&item){
   html+='<div class="region-atlas-section"><button class="quiet-link" onclick="regionAtlasSetPage(\'all\')">← 返回全部項目</button><h3>'+regionAtlasEscape(item.name)+'</h3><p>'+regionAtlasEscape(item.desc)+'</p><div class="region-atlas-case-preview">'+regionAtlasSwatches(item)+'<div><b>觀察重點</b><p>'+(category==="color"?"色彩比例、材料表面、光照與立面位置。":"形式特徵、構件關係、重複方式與立面尺度。")+'</p></div></div><button class="quiet-link" onclick="regionAtlasSetPage(\'cases\',\''+item.id+'\')">查看相關建物案例 ↗</button>'+note+'</div>';
  }else if(regionAtlasState.page==="cases"&&item){
